@@ -1,0 +1,158 @@
+{
+ "hit": {
+  "http": "200",
+  "cost": "7",
+  "dur_req": 0.7,
+  "prompt": "Loud punchy fighting game impact: a heavy martial arts punch landing on a body, deep thump with a sharp smack and short cloth rustle, close-miked, full volume, dry, no music"
+ },
+ "guard": {
+  "http": "200",
+  "cost": "7",
+  "dur_req": 0.7,
+  "prompt": "Loud fighting game block sound: a sword blade striking a raised wooden and iron forearm guard, bright metallic clang with a hard wooden knock, short decay, close-miked, full volume, dry"
+ },
+ "slash": {
+  "http": "200",
+  "cost": "6",
+  "dur_req": 0.6,
+  "prompt": "Loud fast sword slash whoosh through air, sharp blade swish with a crisp air cut, single swing, close-miked, full volume, dry, no impact"
+ },
+ "slash_unarmed": {
+  "http": "200",
+  "cost": "5",
+  "dur_req": 0.5,
+  "prompt": "Loud fast martial arts punch and kick whoosh, quick air swish of a bare fist cutting through air, single swing, close-miked, full volume, dry"
+ },
+ "slash_kastane": {
+  "http": "200",
+  "cost": "6",
+  "dur_req": 0.6,
+  "prompt": "Loud curved sword swing whoosh, smooth heavy steel blade cutting air with a slight metallic ring, single slash, close-miked, full volume, dry"
+ },
+ "slash_kinissa": {
+  "http": "200",
+  "cost": "5",
+  "dur_req": 0.5,
+  "prompt": "Loud quick double dagger slash, two rapid sharp short blade swishes in fast succession, close-miked, full volume, dry, no impact"
+ },
+ "slash_lansa": {
+  "http": "200",
+  "cost": "6",
+  "dur_req": 0.6,
+  "prompt": "Loud spear thrust whoosh, fast wooden shaft and steel spearhead stabbing forward through air, sharp piercing air cut, close-miked, full volume, dry"
+ },
+ "slash_keththa": {
+  "http": "200",
+  "cost": "8",
+  "dur_req": 0.8,
+  "prompt": "Loud heavy chopper swing, slow weighty whoosh of a big heavy curved cleaver blade cutting through air, deep low air rush, close-miked, full volume, dry"
+ },
+ "slash_ethunu": {
+  "http": "200",
+  "cost": "9",
+  "dur_req": 0.9,
+  "prompt": "Loud flexible whip-sword swing, long whistling ribbon-like steel blade whipping through air in a wide sweeping arc, high pitched whip whistle, close-miked, full volume, dry"
+ },
+ "slash_pandam": {
+  "http": "200",
+  "cost": "10",
+  "dur_req": 1.0,
+  "prompt": "Loud flaming torch swing, whoosh of fire sweeping through air with crackling roaring flames, single swing of a burning ritual torch, close-miked, full volume, dry"
+ },
+ "hit_heavy": {
+  "http": "200",
+  "cost": "10",
+  "dur_req": 1.0,
+  "prompt": "Loud heavy fighting game impact: a massive crushing blow landing on a body, deep booming thud with a sharp crack and low bass, close-miked, full volume, dry"
+ },
+ "hit_blade": {
+  "http": "200",
+  "cost": "8",
+  "dur_req": 0.8,
+  "prompt": "Loud sword slash hitting an opponent in a fighting game, sharp steel blade slicing impact with a metallic shing and fleshy thud, close-miked, full volume, dry"
+ },
+ "hit_fire": {
+  "http": "200",
+  "cost": "10",
+  "dur_req": 1.0,
+  "prompt": "Loud flaming torch striking an opponent, fiery burning impact with a thud and burst of crackling flames and sizzle, close-miked, full volume, dry"
+ },
+ "throw": {
+  "http": "200",
+  "cost": "10",
+  "dur_req": 1.0,
+  "prompt": "Loud fighting game throw: body grabbed, swung and slammed hard onto a stone floor, heavy body slam thud with cloth rustle, close-miked, full volume, dry"
+ },
+ "knockdown": {
+  "http": "200",
+  "cost": "10",
+  "dur_req": 1.0,
+  "prompt": "Loud body falling and hitting the ground hard, heavy knockdown thud on wooden and stone floor with a short bounce, close-miked, full volume, dry"
+ },
+ "guard_break": {
+  "http": "200",
+  "cost": "10",
+  "dur_req": 1.0,
+  "prompt": "Loud guard break in a fighting game: heavy chopper smashing through a wooden shield guard, splintering wood crack with metallic clang, close-miked, full volume, dry"
+ },
+ "jump": {
+  "http": "200",
+  "cost": "5",
+  "dur_req": 0.5,
+  "prompt": "Loud quick jump sound, cloth swish and bare feet pushing off a stone floor, short upward whoosh, close-miked, full volume, dry"
+ },
+ "land": {
+  "http": "200",
+  "cost": "6",
+  "dur_req": 0.6,
+  "prompt": "Loud heavy landing thud, a fighter dropping onto a stone floor with a strong impact and cloth rustle, punchy, close-miked, maximum volume, dry"
+ },
+ "round_start": {
+  "http": "200",
+  "cost": "15",
+  "dur_req": 1.5,
+  "prompt": "Thunderous taiko drum hit, one huge powerful boom with a sharp attack and deep low resonance, fighting game round start sting, loud and punchy"
+ },
+ "fight_bell": {
+  "http": "200",
+  "cost": "12",
+  "dur_req": 1.2,
+  "prompt": "Loud bright strike on a brass temple bell with a short ringing decay, fighting game FIGHT signal, close-miked, full volume"
+ },
+ "ko": {
+  "http": "200",
+  "cost": "20",
+  "dur_req": 2.0,
+  "prompt": "Loud knockout finishing blow: massive cinematic impact hit with deep bass boom and a shimmering metallic tail, dramatic fighting game K.O., full volume"
+ },
+ "devil_deal": {
+  "http": "200",
+  "cost": "20",
+  "dur_req": 2.0,
+  "prompt": "Dark demonic whisper and eerie low growl with a sinister reversed whoosh, cursed deal being accepted, ominous supernatural magic, loud, full volume"
+ },
+ "chani_bless": {
+  "http": "200",
+  "cost": "20",
+  "dur_req": 2.0,
+  "prompt": "Gentle blessed magical shimmer, soft glowing chime with warm airy whoosh and small temple bells, divine blessing, mystical and calm, loud, full volume"
+ },
+ "yakku_form": {
+  "http": "200",
+  "cost": "20",
+  "dur_req": 2.0,
+  "prompt": "Loud demonic transformation: deep monstrous growl with a burst of dark energy, fiery whoosh and crackling embers, devil form awakening, full volume"
+ },
+ "moonlit_shrine_ambience": {
+  "http": "200",
+  "cost": "80",
+  "dur_req": 8.0,
+  "prompt": "Calm moonlit Sri Lankan temple courtyard ambience at night, soft crickets and night insects, gentle wind through tropical leaves, distant faint temple bell, peaceful atmospheric loop, no music, no voices"
+ },
+ "yak_bera_drums": {
+  "http": "200",
+  "cost": "80",
+  "dur_req": 8.0,
+  "prompt": "Rhythmic traditional Sri Lankan Yak Bera ritual drumming, steady driving hand drum pattern used in devil dance ceremonies, energetic percussion loop, no melody, no voices"
+ }
+}

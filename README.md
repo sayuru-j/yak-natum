@@ -12,6 +12,7 @@ On touchscreens, drag the left thumbstick sideways to walk, up to jump or down t
 
 | Action | Keys |
 | --- | --- |
+| Yakku Form | Q or tap the Yakku Form bar while grounded and free to act |
 | Walk | A / D or left / right arrows |
 | Jump | W or Space |
 | Crouch | S |
@@ -46,6 +47,12 @@ Mahasona also unlocks the family Kastane with a 25% direct damage bonus.
 
 Run `godot --headless --script tests/story.gd` for campaign progression and `godot --headless --script tests/regression.gd` from the project directory with the Godot executable on PATH. For Windows export, install the matching release templates and use the Windows preset.
 
-The frame controller runs at 60 Hz. Move resources specify attack windows and cancel routes. Hit detection samples the Area3D boxes directly on the current simulation tick. Training advantage is measured from the first active frame. Tied rounds replay without a point. The armory discovers weapon resources under resources/weapons. The rig builds body parts at runtime, so use F5 to see the complete arena.
+The frame controller runs at 60 Hz. Move resources specify attack windows and cancel routes. Hit detection samples the Area3D boxes directly on the current simulation tick. Training advantage is measured from the first active frame. Tied rounds replay without a point. The armory discovers weapon resources under resources/weapons. Press F5 to see the complete arena.
 
-The arena, fighters, effects and sound are procedural. Typography uses system fonts with fallback. See **build/Duel.png** for a captured frame.
+Fighters and portraits use the supplied kid and devil GLBs. The seven Armoury loadouts use the FBX models and base colour textures in `assets/models/weapons`. Godot splits the paired wraps and daggers on import using `scripts/fighter/import_weapon.gd`. Grip positions and sizes are defined in `scripts/fighter/weapon.gd`. The story staff and sickle, arena layers and visual effects are generated at runtime. The WAV effects and looping OGG tracks live in `assets/audio`. Music controls both the shrine ambience and Yak Bera drums. Typography uses system fonts with fallback. See **build/Duel.png** for a captured frame.
+
+### Yakku Form
+
+The Dream Devil left a trace of his curse when you broke the seal. After ten years with Chani’s Guardian, you can channel that darkness for eight seconds once per round. The training dojo lets you awaken again as soon as the effect expires.
+
+Strikes started in this form have 20% less startup time (rounded to whole frames, minimum two), 30% more damage, 15% more forward reach and three extra points of chip damage. Standing heavy attacks break guards. Throws keep their normal properties. Awakening does not count as accepting the Devil’s Deal.

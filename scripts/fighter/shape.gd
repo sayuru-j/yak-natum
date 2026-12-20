@@ -1,25 +1,16 @@
 extends Node3D
 const Cel=preload("res://scripts/fighter/cel.gd")
-func pigment(parent):
-	match str(parent.name):
-		"Head","Forearm","Hand": return "d8875f"
-		"Torso","Arm0","Arm1": return "ac303f"
-		"Pelvis","Thigh0","Thigh1": return "394066"
-		"Shin","Foot": return "242035"
-		"Mask": return "efbb70"
-	return "d9a657"
-func joint(parent,title,x=0.0,y=0.0,z=0.0):
-	var j=Node3D.new()
-	j.name=title
-	parent.add_child(j)
-	j.position=Vector3(x,y,z)
-	return j
 func part(parent,mesh,x,y,z,angle,col):
 	var m=MeshInstance3D.new()
 	m.mesh=mesh
 	var mat=StandardMaterial3D.new()
-	mat.albedo_color=Color(pigment(parent) if col=="" else col)
+	mat.albedo_color=Color("d9a657" if col=="" else col)
 	m.material_override=Cel.material(mat)
+	if parent==self:
+		if col in ["ff5710","ffe979"]:
+			m.material_override.set_shader_parameter("neon",0.)
+		elif col=="":
+			m.material_override.set_shader_parameter("steel",.45)
 	parent.add_child(m)
 	m.position=Vector3(x,y,z)
 	m.rotation.z=deg_to_rad(angle)

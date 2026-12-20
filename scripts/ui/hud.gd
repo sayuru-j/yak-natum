@@ -9,7 +9,7 @@ func fit_ui():
 		strip.position=Vector2(-position.x,view.y-105)
 		strip.size.x=view.x
 		for item in get_children():
-			if item is Control and item!=strip: item.position.y=view.y-720+item.get_meta("base_y")
+			if item is Control and item!=strip and item.has_meta("base_y"): item.position.y=view.y-720+item.get_meta("base_y")
 var game
 var drain=[100.,100.]
 var banner:=""
@@ -19,7 +19,6 @@ var delay=[0,0]
 var pops=[1.,1.,1.]
 var tweens=[null,null,null]
 var portraits=[]
-var rival_view:SubViewport
 const BLACK=Color("0a0810")
 const LEMON=Color("ffea51")
 
@@ -30,7 +29,7 @@ func _ready():
 	font.font_stretch=80
 
 # Render one close-up per fighter on a separate stage, outside combat physics.
-func make_portrait(i):
+func make_portrait(i,awakened=false):
 	var view=SubViewport.new()
 	view.size=Vector2i(224,224)
 	view.transparent_bg=true
@@ -38,25 +37,24 @@ func make_portrait(i):
 	view.own_world_3d=true
 	view.render_target_update_mode=SubViewport.UPDATE_ONCE
 	add_child(view)
-	if i==1: rival_view=view
 	var rig=preload("res://scenes/fighter/articulated_rig.tscn").instantiate()
 	view.add_child(rig)
-	rig.costume(i==1,i==1 and game.practice)
-	if i==1 and game.story.active and game.story.boss():
-		rig.mask(game.story.act(),game.wins[0]+game.wins[1] if game.story.act()==2 else 0)
-	rig.rotation.y=(1-2*i)*(-.83 if rig.kid else -.92)+(PI if i else 0.)
+	rig.setup_kid(i==1 or awakened)
+	rig.rotation.y=(1-2*i)*(-.83)+(PI if i else 0.)
 	rig.pose("idle",0,0)
 	rig.set_process(false)
-	if game.fighters[i].devil_form:
+	if awakened:
+		rig.Cel.set_parameter(rig,"key_tint",Color("ff8127"))
+	if awakened or game.fighters[i].devil_form:
 		rig.Cel.set_parameter(rig,"rim_color",Color("ff4214"))
 	var light=DirectionalLight3D.new()
 	light.rotation_degrees=Vector3(-28,32*(1-2*i),0)
 	view.add_child(light)
 	var camera=Camera3D.new()
-	camera.position=Vector3(0,1.92 if rig.kid else 2.08,4)
-	if rig.devil_rig: camera.position=Vector3(-.19,1.76,4)
+	camera.position=Vector3(0,1.92,4)
+	if rig.devil_rig: camera.position=Vector3(.19 if awakened else -.19,1.76,4)
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
-	camera.size=.85 if rig.kid else 1.23
+	camera.size=.85
 	view.add_child(camera)
 	portraits.append(view.get_texture())
 
@@ -70,16 +68,13 @@ func pop(index):
 func reset_round():
 	drain=[100.,100.]
 	combo_age=[0,0]
-	if game.story.active and game.story.phase==3 and portraits.size()==2:
-		portraits.pop_back()
-		rival_view.queue_free()
-		make_portrait(1)
 func display(s):
 	if portraits.is_empty() and game:
 		for i in 2: make_portrait(i)
+		make_portrait(0,true)
 	banner=s
 	if s!="": pop(2)
-	if s=="COUNTER!": tweens[2].tween_interval(.38).finished.connect(func(): display(""))
+	if s in ["COUNTER!","YAKKU FORM"]: tweens[2].tween_interval(.38).finished.connect(func(): display(""))
 	queue_redraw()
 func show_hits(i):
 	combo_age[i]=52
@@ -111,7 +106,7 @@ func portrait(i):
 	if portraits.size()<=i: return
 	var pts=PackedVector2Array([Vector2(x+5*d,21),Vector2(x+93*d,21),Vector2(x+107*d,109),Vector2(x+19*d,109)])
 	var uv=PackedVector2Array([Vector2(i,0),Vector2(1-i,0),Vector2(1-i,1),Vector2(i,1)])
-	draw_polygon(pts,PackedColorArray([Color.WHITE]),uv,portraits[i])
+	draw_polygon(pts,PackedColorArray([Color.WHITE]),uv,portraits[2 if i==0 and game.a.yakku_ticks>0 else i])
 func callout(s,x,y,sz,index,c):
 	draw_set_transform(Vector2(x,y),-.06,Vector2.ONE*pops[index])
 	var w=font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x+sz*.65
@@ -120,8 +115,38 @@ func callout(s,x,y,sz,index,c):
 	word(s,0,sz*.36,sz,c)
 	draw_set_transform(Vector2.ZERO)
 
+var yakku_button:Button
+var yakku_key=""
+func setup_yakku():
+	yakku_button=Button.new()
+	var keys=InputMap.action_get_events("yakku")
+	yakku_key=keys[0].as_text().trim_suffix(" (Physical)") if !keys.is_empty() else "Click"
+	if OS.has_feature("mobile"): yakku_key="Tap"
+	yakku_button.focus_mode=Control.FOCUS_NONE
+	yakku_button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+	yakku_button.tooltip_text="Unleash the curse left by the Dream Devil to enter Yakku Form, temporarily boosting strike speed, damage, and guard-break pressure."
+	for state in ["normal","pressed","hover","hover_pressed","disabled","focus"]:
+		yakku_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	yakku_button.button_down.connect(request_yakku)
+	place(yakku_button,279,84,275,51)
+func request_yakku():
+	if game.stage=="play" and !game.pause_menu: game.yakku_request=true
+func draw_yakku():
+	var ticks=game.a.yakku_ticks
+	var color=Color("ff7944") if ticks else Color("bc81ff")
+	var status=yakku_key.to_upper()
+	if ticks: status="%d S"%ceili(ticks/60.)
+	elif game.a.yakku_used:
+		status="USED"
+		color=Color("9995ac")
+	slab(282,84,263,42,10,BLACK)
+	var fraction=float(ticks)/game.a.YAKKU_DURATION if ticks else 1.
+	slab(294,117,255*fraction,5,1,color)
+	word("YAKKU FORM",375,109,20,color)
+	word(status,495,109,17,Color.WHITE)
 func _draw():
 	if !game: return
+	draw_yakku()
 	if GameManager.show_fps: word(str(Engine.get_frames_per_second())+" FPS",640,134,17,LEMON)
 	for i in 2:
 		var f=game.fighters[i]
@@ -161,7 +186,7 @@ func _draw():
 	slab(591,89,98,8,0,Color("a16aff"))
 	word("∞" if game.practice else str(ceili(game.time/60.0)),640,80,53)
 	if banner!="":
-		var counter=banner=="COUNTER!"
+		var counter=banner in ["COUNTER!","YAKKU FORM"]
 		callout(banner,640,get_viewport_rect().size.y*(.32 if counter else .44),46 if counter else 85,2,Color("ff774d") if counter else LEMON)
 var data
 func training_bar():
@@ -170,7 +195,8 @@ func training_bar():
 	label("F1    Hitboxes      •      F2    Dummy behavior",39,666,620,16,GOLD)
 	button("Hitboxes   ·   Off",643,toggle_boxes,false,763,184).name="Boxes"
 	button("Dummy   ·   Stand",643,cycle_dummy,true,963,277).name="Dummy"
-	for item in get_children(): item.set_meta("base_y",item.position.y)
+	for item in get_children():
+		if item!=yakku_button: item.set_meta("base_y",item.position.y)
 	fit_ui()
 func cycle_dummy():
 	game.dummy=(game.dummy+1)%4
@@ -179,6 +205,8 @@ func toggle_boxes():
 	boxes=!boxes
 	$Boxes.text="Hitboxes   ·   "+("On" if boxes else "Off")
 func _input(event):
+	if game and event is InputEventScreenTouch and event.pressed and yakku_button.get_global_rect().has_point(event.position):
+		request_yakku()
 	if game and game.practice and !game.pause_menu and event is InputEventKey and event.pressed and !event.echo:
 		if event.keycode==KEY_F1: toggle_boxes()
 		if event.keycode==KEY_F2: cycle_dummy()

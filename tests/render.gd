@@ -47,11 +47,15 @@ func run():
 					scene.a.equip(w)
 					scene.a.attune(true)
 					scene.a.refresh()
+					var imported=0
 					for socket in scene.a.visual.kid_held:
 						for mesh in socket.find_children("*","MeshInstance3D",true,false):
 							var paint=mesh.get_active_material(0)
 							assert(paint.shader==preload("res://assets/shaders/cel_character.gdshader"))
 							assert(paint.next_pass!=null)
+							if paint.get_shader_parameter("albedo_tex")!=null:
+								imported+=1
+					assert(imported==(2 if w in ["unarmed","kinissa","pandam"] else 1),w)
 					await process_frame
 				scene.hud.display("COUNTER!")
 			if file=="hit_spark.tscn": scene.burst(Vector2(150,150),true,1)
@@ -62,6 +66,7 @@ func run():
 			await process_frame
 			count+=1
 	print("Rendered ",count," scenes")
+	gm.stop_audio()
 	# Allow audio playback and the mixer cleanup queue to finish before exiting.
 	await create_timer(1.6,true,false,true).timeout
 	quit()

@@ -10,6 +10,7 @@ const DIFFICULTIES=["Novice","Sensei","Shadow Master"]
 func _ready():
 	super()
 	story.active=false
+	GameManager.play_music(GameManager.SHRINE)
 	add_child(arena)
 	add_child(layer)
 	arena.add_child(hero)
@@ -41,7 +42,7 @@ func show_page(page):
 	var previous=mode
 	mode=page
 	summit.visible=!(page=="story" and story.complete())
-	hero.visual.kid.rotation.y=PI+.59 if page=="home" else PI/2
+	hero.visual.rotation.y=PI/2+.59 if page=="home" else 0.
 	arena.cam.zoom=6.6 if summit.visible else 5.42
 	arena.cam.current_zoom=arena.cam.zoom
 	arena.cam.fit_view()
@@ -49,6 +50,7 @@ func show_page(page):
 	arena.theme(6 if page=="story" and story.complete() else 0)
 	hero.visible=page!="story" or !story.complete()
 	hero.equip(story.ARMS[story.arm] if page in ["home","story"] else GameManager.weapon)
+	hero.visual.Cel.set_parameter(hero.visual,"neon",0.06)
 	if page=="home":
 		menu=preload("res://scripts/ui/ink_menu.gd").new()
 		layer.add_child(menu)
@@ -89,7 +91,9 @@ func cycle(diff):
 	menu.get_node("Difficulty" if diff else "Opponent").grab_focus()
 func choose(key):
 	if key=="practice": start(true)
-	elif key=="quit": get_tree().quit()
+	elif key=="quit":
+		GameManager.stop_audio()
+		get_tree().quit()
 	else: show_page(key)
 func start(is_training):
 	GameManager.training=is_training
@@ -143,7 +147,9 @@ func next_page():
 	story.save()
 	show_page("story")
 func fight(deal):
-	if story.choice==0: story.choose(deal)
+	if story.choice==0:
+		story.choose(deal)
+		if story.step>0: GameManager.sound("devil_deal" if deal else "chani_bless")
 	story.active=true
 	start(false)
 func frame_summit():

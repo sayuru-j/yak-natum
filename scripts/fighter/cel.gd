@@ -6,12 +6,14 @@ static func material(source:Material) -> ShaderMaterial:
 	if source is ShaderMaterial and source.shader==CEL: return source
 	var paint=ShaderMaterial.new()
 	paint.shader=CEL
-	paint.set_shader_parameter("rim_strength",[0.0,0.45,0.75][GameManager.quality])
+	paint.set_shader_parameter("rim_strength",[0.0,0.23,0.4][GameManager.quality])
 	if source is BaseMaterial3D:
 		paint.set_shader_parameter("albedo_color",source.albedo_color)
 		if source.albedo_texture: paint.set_shader_parameter("albedo_tex",source.albedo_texture)
 	var stroke=ShaderMaterial.new()
 	stroke.shader=INK
+	if !(source is BaseMaterial3D and source.albedo_texture):
+		stroke.set_shader_parameter("outline_width",.012)
 	paint.next_pass=stroke
 	return paint
 

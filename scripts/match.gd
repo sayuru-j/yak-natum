@@ -19,11 +19,13 @@ var stop:=0
 var wait:=0
 var stage:="intro"
 var pause_menu
+var yakku_request=false
 var winner
 var flashed
 var flash_ticks=0
 func _ready():
 	practice=GameManager.training
+	GameManager.play_music(GameManager.SHRINE if practice else GameManager.DRUMS)
 	add_child(arena)
 	arena.theme(story.act()+1 if story.active else (0 if practice else -1))
 	for f in fighters: arena.add_child(f)
@@ -33,11 +35,13 @@ func _ready():
 	ui.add_child(fx)
 	ui.add_child(hud)
 	hud.game=self
+	hud.setup_yakku()
 	if practice: hud.training_bar()
 	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():
 		ui.add_child(preload("res://scripts/ui/touch.gd").new())
 	begin()
 func begin():
+	yakku_request=false
 	ai=AI.new(GameManager.difficulty)
 	if story.active:
 		ai=AI.new(mini(2,story.act()/2+int(story.boss())))
@@ -53,6 +57,7 @@ func begin():
 	wait=84
 	stage="play" if practice else "intro"
 	hud.reset_round()
+	if !practice: GameManager.sound("round_start")
 	hud.display("" if practice else "ROUND "+str(1+wins[0]+wins[1]))
 	if story.active and story.phase==6: hud.display("SOLAR FIRE")
 func toggle_pause():
@@ -72,7 +77,9 @@ func _physics_process(_dt):
 	if flash_ticks>0:
 		flash_ticks-=1
 		if flash_ticks==0: flashed.flash(false)
-	if stage=="play": a.read_keys()
+	if stage=="play":
+		a.read_keys()
+		if Input.is_action_just_pressed("yakku"): yakku_request=true
 	if stop>0:
 		stop-=1
 		return
@@ -81,7 +88,9 @@ func _physics_process(_dt):
 	hud.step()
 	if stage=="intro":
 		wait-=1
-		if wait==31: hud.display("FIGHT!")
+		if wait==31:
+			GameManager.sound("fight_bell")
+			hud.display("FIGHT!")
 		if wait==0:
 			stage="play"
 			hud.display("")
@@ -99,6 +108,7 @@ func _physics_process(_dt):
 		if wait==0:
 			if 2 in wins:
 				stage="result"
+				GameManager.play_music(GameManager.SHRINE)
 				if ui.has_node("Touch"): ui.get_node("Touch").hide()
 				hud.display("")
 				var results=preload("res://scenes/ui/results_screen.tscn").instantiate()
@@ -114,6 +124,12 @@ func _physics_process(_dt):
 				else: results.open(self)
 			else: begin()
 		return
+	a.advance_yakku(practice)
+	if yakku_request:
+		yakku_request=false
+		if a.awaken():
+			GameManager.sound("yakku_form")
+			hud.display("YAKKU FORM")
 	var cmd=ai.think(b,a,dummy if practice else -1)
 	a.tick(b,a.axis(),Input.is_action_pressed("down"))
 	b.tick(a,cmd[0],cmd[1])
@@ -126,7 +142,10 @@ func _physics_process(_dt):
 	cam.target=clampf((a.position.x+b.position.x)*.14,-.46,.46)
 	for f in fighters:
 		if f.active() and f.fsm.frame==f.move.startup_frames:
-			GameManager.sound("slash")
+			var cue="slash_"+str(f.weapon.style)
+			if f.move.animation_name in [&"kick",&"jump_attack"]: cue="slash_unarmed"
+			if f.move.animation_name==&"throw_move": cue="slash"
+			GameManager.sound(cue if GameManager.sounds.has(cue) else "slash")
 			var trail=preload("res://scenes/vfx/slash_trail.tscn").instantiate()
 			fx.add_child(trail)
 			if f.move.animation_name in [&"light_neutral",&"light_forward",&"heavy_neutral",&"heavy_low"]:
@@ -148,7 +167,6 @@ func _physics_process(_dt):
 				flashed=second
 				flash_ticks=3
 				second.flash(true)
-		GameManager.sound("guard" if blocked else "hit")
 		var spark=preload("res://scenes/vfx/hit_spark.tscn").instantiate()
 		fx.add_child(spark)
 		if GameManager.reduced_flash: spark.modulate.a=0.25
@@ -181,6 +199,7 @@ func _physics_process(_dt):
 		wait=96
 		hud.display("TIME OVER" if time<=0 else "K.O.!")
 		if time>0:
+			GameManager.sound("ko")
 			if GameManager.haptic and OS.has_feature("mobile"): Input.vibrate_handheld(90)
 			stop+=5
 			Engine.time_scale=.52

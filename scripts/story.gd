@@ -111,7 +111,6 @@ func prepare(game):
 					tint="ff7400"
 					power=1.4
 					title="Solar Fire"
-		enemy.visual.mask(act(),round_index if act()==2 else 0)
 	enemy.equip(style)
 	enemy.set_devil(boss())
 	enemy.weapon=enemy.weapon.duplicate()

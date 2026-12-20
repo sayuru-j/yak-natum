@@ -46,7 +46,6 @@ func think(me,other,dummy=-1):
 			decision=randi_range(5,13)
 			direction=-me.face
 			duck=false
-			me.visual.scarf.rotation.z=.7
 			return [direction,false]
 		if style in [1,2,4,6]:
 			decision=randi_range(5,10)

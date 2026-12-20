@@ -1,8 +1,10 @@
 extends Node3D
 var cam=preload("res://scripts/arena/arena_camera.gd").new()
 var layers=[]
+var night=ShaderMaterial.new()
 var mist=ColorRect.new()
 func _ready():
+	night.shader=preload("res://assets/shaders/night_ink.gdshader")
 	add_child(cam)
 	cam.environment=Environment.new()
 	cam.environment.background_mode=Environment.BG_CANVAS
@@ -68,6 +70,7 @@ func _process(_dt):
 func theme(id):
 	mist.material.set_shader_parameter("moonlit",id in [-1,0,1,3,4])
 	for art in layers:
+		art.material=night if id in [-1,0,1,3,4] else null
 		if id!=6: art.modulate=Color.WHITE
 		if art.place_id!=id:
 			art.place_id=id

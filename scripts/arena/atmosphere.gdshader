@@ -28,7 +28,7 @@ void fragment(){
 	a+=.032*hash(FRAGCOORD.xy);
 	vec3 light=mix(vec3(1.,.42,.24),vec3(1.,.91,.61),smoothstep(.12,.7,n));
 	if(moonlit){
-		light=mix(vec3(.48,.48,.84),vec3(.91,.85,1.),n);
+		light=mix(vec3(.33,.12,.81),vec3(1.,.37,.75),n);
 		a+=.24*smoothstep(.31,.66,uv.y)*(1.-smoothstep(.72,.82,uv.y))*haze;
 	}
 	COLOR=vec4(mix(light,vec3(.044,.012,.086),vignette),a+.59*vignette);

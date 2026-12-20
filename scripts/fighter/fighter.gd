@@ -37,7 +37,7 @@ func _ready():
 func setup(id,w,training_dummy=false):
 	hit.setup(1 if id==0 else 4,8 if id==0 else 2)
 	hurt.setup(2 if id==0 else 8,4 if id==0 else 1)
-	visual.costume(id==1,training_dummy)
+	visual.setup_kid(id==1 or training_dummy)
 	equip(w)
 	reset(id)
 var power=1.0
@@ -46,6 +46,49 @@ var burn=0
 var side_effect=""
 var blessing=0
 var scorch_source:WeakRef
+const YAKKU_DURATION=8*60
+var yakku_ticks=0
+var yakku_used=false
+var weapon_variant=-1
+var empowered_strike=false
+
+func awaken():
+	if yakku_used or hp<=0 or fsm.duration>0 or position.y>0: return false
+	yakku_used=true
+	yakku_ticks=YAKKU_DURATION
+	change_form(true)
+	return true
+
+func change_form(awakened):
+	visual.setup_kid(awakened)
+	visual.equip(weapon,weapon_variant)
+	set_devil(awakened or blessing<0)
+	if awakened:
+		visual.Cel.set_parameter(visual,"key_tint",Color("ff8127"))
+		visual.Cel.set_parameter(visual,"rim_strength",[0.,.55,.9][GameManager.quality])
+
+func end_yakku():
+	if yakku_ticks>0:
+		yakku_ticks=0
+		change_form(false)
+
+func advance_yakku(practice):
+	if yakku_ticks==1:
+		end_yakku()
+		yakku_used=!practice
+	elif yakku_ticks>1:
+		yakku_ticks-=1
+
+func empowered(base):
+	var strike=base.duplicate()
+	strike.startup_frames=maxi(2,roundi(base.startup_frames*.8))
+	strike.damage=roundi(base.damage*1.3)
+	strike.chip_damage+=3
+	var extra=base.hitbox_size.x*.15
+	strike.hitbox_size.x+=extra
+	strike.hitbox_offset.x+=extra*.5
+	return strike
+
 var devil_form=false
 func set_devil(on):
 	devil_form=on
@@ -66,6 +109,7 @@ func attune(cursed):
 			m.startup_frames=maxi(2,m.startup_frames-1)
 		weapon.set(slot,m)
 func equip(w):
+	end_yakku()
 	blessing=0
 	var variants={"blessed":["kastane","Exorcist’s Kastane",6],"staff":["lansa","Staff",7],"sickle":["kastane","Sickle",8]}
 	var variant=variants.get(w)
@@ -75,9 +119,13 @@ func equip(w):
 		weapon=weapon.duplicate()
 		weapon.weapon_name=variant[1]
 		weapon.trail_color=Color("ffcf55") if variant[2]==6 else Color("91e1ff")
-	visual.equip(weapon,variant[2] if variant else -1)
+	weapon_variant=variant[2] if variant else -1
+	visual.equip(weapon,weapon_variant)
 	set_devil(visual.devil_rig)
 func reset(id):
+	end_yakku()
+	yakku_used=false
+	empowered_strike=false
 	face=1-id*2
 	position=Vector3(-face*2.4,0,0)
 	velocity=Vector3.ZERO
@@ -126,6 +174,7 @@ func active():
 	return fsm.state==S.ATTACK and fsm.frame>=move.startup_frames and fsm.frame<move.startup_frames+move.active_frames
 func tick(other,dir:int,down:bool):
 	clock+=1
+	var was_airborne=position.y>0
 	if burn>0:
 		burn-=1
 		if burn%15==0 and hp>1:
@@ -152,6 +201,7 @@ func tick(other,dir:int,down:bool):
 		if ttl>0 and (free or cancel):
 			if buffer=="jump":
 				if position.y==0:
+					GameManager.sound("jump")
 					velocity.y=8.65
 					velocity.x=dir*4.5
 					position.y=.001
@@ -161,6 +211,8 @@ func tick(other,dir:int,down:bool):
 				side_effect=""
 				chain=chain+1 if cancel else 1
 				move=weapon.get("jump_attack" if position.y>0 else buffer)
+				empowered_strike=yakku_ticks>0 and move.animation_name!=&"throw_move"
+				if empowered_strike: move=empowered(move)
 				fsm.enter(S.ATTACK,move.startup_frames+move.active_frames+move.recovery_frames)
 				hit.already_hit=false
 				guard=false
@@ -169,6 +221,8 @@ func tick(other,dir:int,down:bool):
 		ttl=maxi(0,ttl-1)
 		if fsm.state==S.ATTACK and move.animation_name==&"light_forward" and fsm.frame<move.startup_frames: recoil=face*float({"kinissa":5.4,"lansa":.45,"ethunu":0.0,"pandam":3.4}.get(weapon.style,2.2))
 		walk(dir if fsm.state in [S.WALK_FORWARD,S.WALK_BACK] else 0,face)
+	if was_airborne and position.y==0 and !stunned(): GameManager.sound("land")
+	if fsm.state==S.KNOCKDOWN and fsm.frame==9: GameManager.sound("knockdown")
 	refresh()
 func refresh():
 	$Shadow.position=Vector3(0,-position.y,-.05)
@@ -197,7 +251,7 @@ func strike(o,sandbox=false):
 	var loss=move.chip_damage+chip if blocked else roundi(move.damage*power*bonus)
 	if blocked and o.blessing==1: loss=maxi(0,loss-1)
 	var blade=move.animation_name in [&"light_neutral",&"light_forward",&"heavy_neutral",&"heavy_low"]
-	var broken=blocked and weapon.style=="keththa" and move.animation_name==&"heavy_neutral"
+	var broken=blocked and (weapon.style=="keththa" or empowered_strike) and move.animation_name==&"heavy_neutral"
 	if blocked and weapon.style=="ethunu" and blade and absf(position.x-o.position.x)<1.8:
 		fsm.duration+=16
 		side_effect="Recoil"
@@ -221,5 +275,13 @@ func strike(o,sandbox=false):
 	elif broken: o.fsm.enter(S.KNOCKDOWN,stun)
 	elif blocked: o.fsm.enter(S.BLOCKSTUN,stun)
 	else: o.fsm.enter(S.KNOCKDOWN if move.causes_knockdown else S.HITSTUN,stun)
+	var impact="hit"
+	if broken: impact="guard_break"
+	elif blocked: impact="guard"
+	elif move.animation_name==&"throw_move": impact="throw"
+	elif blade and weapon.style=="pandam": impact="hit_fire"
+	elif str(move.animation_name).begins_with("heavy") or devil_form: impact="hit_heavy"
+	elif blade and weapon.style!="unarmed": impact="hit_blade"
+	GameManager.sound(impact)
 	o.refresh()
 	return blocked and !broken

@@ -40,8 +40,7 @@ func show_tab(index):
 	match tab:
 		0:
 			slider("Master Volume","master",138)
-			slider("Music","music",220)
-			label("No track loaded",204,219,175,13,GOLD)
+			slider("Music Volume","music",220)
 			slider("SFX Volume","sfx",302)
 			toggle("Mute All","muted",396)
 		1:
@@ -58,12 +57,12 @@ func show_tab(index):
 				slider("Controls Opacity","control_opacity",294,0.25,1.0)
 				toggle("Haptic Vibration","haptic",383)
 			else:
-				var actions=["left","right","jump","down","light","heavy","kick","grab","pause"]
-				var names=["Left","Right","Jump","Crouch","Light","Heavy","Kick","Throw","Pause"]
+				var actions=["left","right","jump","down","light","heavy","kick","grab","yakku","pause"]
+				var names=["Left","Right","Jump","Crouch","Light","Heavy","Kick","Throw","Yakku Form","Pause"]
 				for i in actions.size():
 					var ev=InputMap.action_get_events(actions[i])
 					var key=ev[0].as_text() if ev.size()>0 else "Unbound"
-					button(names[i]+"    /    "+key,118+i*44,rebind.bind(actions[i]),false,46,353,39)
+					button(names[i]+"    /    "+key,118+i*40,rebind.bind(actions[i]),false,46,353,39)
 				button("Reset to defaults",526,reset_keys,false,46,353,42)
 		3:
 			choice("Screen Shake","shake_level",["Off","Reduced","Full"],138)
@@ -101,7 +100,7 @@ func slider(title,key,y,minimum=0.0,maximum=1.0):
 	track(bar)
 func slide(value,key):
 	GameManager.set(key,value)
-	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(GameManager.master,.00001)))
+	GameManager.apply_audio()
 	GameManager.save()
 func choice(title,key,options,y,labels=[]):
 	var value=GameManager.get(key)
