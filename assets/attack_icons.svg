@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="256" viewBox="0 0 256 64" fill="#fff5dc">
+  <!-- Light: horizontal punch -->
+  <g transform="rotate(-14 32 32)">
+    <path fill="#ffbc60" d="M2 20h28l-4 4H9zM0 30h23v4H7zM4 41h20l3 4H11z"/>
+    <path d="M16 27h10v12H16zm12-2 11-9h14l5 7-2 3H42l-5 6 2 2 5-5h13l2 4-2 3h-9v2h8l-2 5H43v2h9l-4 4H38l-10-9z"/>
+  </g>
+  <!-- Heavy: descending fist and ground impact -->
+  <g transform="translate(64)">
+    <path d="M21 5h22v9H21zm-1 12h24l8 10v9l-6 3-3-3v-9l-12-1-2 4h11v11l-3 3h-4V33h-3v11h-6V32h-3v10l-6-3V25z"/>
+    <path fill="#ffab46" d="m4 32 15 15-12-3 15 9h21l14-10-11 4 14-17-5 16 6 5-20 5-9 6-10-6-19-5 7-5z"/>
+  </g>
+  <!-- Kick: extended leg and turned foot -->
+  <g transform="translate(128)">
+    <path d="m7 39 19-10 8-2 12-10 7 9-16 15-6 2-16 13zM48 15l2-10 4-2 2 3 1 9 4 7-6 3z"/>
+    <path fill="#ffbc60" d="m2 31 26-10-5 5zm6-10L40 9l-6 6zm21 29 6-5 13-5z"/>
+  </g>
+  <!-- Throw: tumbling opponent and hooked arrow -->
+  <g transform="translate(192)">
+    <path fill="#ffbc60" d="M5 39C1 15 25 1 45 14l3-8 10 20-23-2 6-6C26 10 9 22 5 39z"/>
+    <circle cx="48" cy="43" r="6"/>
+    <path fill="none" stroke="#fff5dc" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" d="m13 46 14-8 12 2-4 14m-8-16-2-10 5-5m9 17 4-9 8 1"/>
+    <path d="m24 35 9-2 10 5-3 8-15-5z"/>
+  </g>
+</svg>

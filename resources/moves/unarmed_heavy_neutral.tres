@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/move_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+move_name = "Finisher"
+animation_name = &"heavy_neutral"
+startup_frames = 13
+active_frames = 5
+recovery_frames = 17
+damage = 16
+chip_damage = 2
+hitstun_frames = 38
+blockstun_frames = 10
+hitstop_frames = 7
+knockback = Vector2(6,4)
+hit_level = 1
+hitbox_offset = Vector3(0.865,1.51,0)
+hitbox_size = Vector3(1.41,0.99,1)
+causes_knockdown = true
+can_cancel_into = Array[StringName]([])

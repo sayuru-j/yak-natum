@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=10 format=3]
+[ext_resource type="Script" path="res://scripts/resources/weapon_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/fighter/kastane.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/moves/kastane_light_neutral.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/moves/kastane_light_forward.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/moves/kastane_heavy_neutral.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/moves/kastane_heavy_low.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/moves/kastane_kick.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/moves/kastane_jump_attack.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/moves/kastane_throw_move.tres" id="9"]
+[resource]
+script = ExtResource("1")
+weapon_name = "Kastane"
+description = "Use Forward + Light to intercept jumps. Finish with a heavy cut."
+reach_rating = 6
+speed_rating = 7
+damage_rating = 7
+style = "kastane"
+trail_color = Color(0.639,0.945,1.000,1)
+weapon_scene = ExtResource("2")
+light_neutral = ExtResource("3")
+light_forward = ExtResource("4")
+heavy_neutral = ExtResource("5")
+heavy_low = ExtResource("6")
+kick = ExtResource("7")
+jump_attack = ExtResource("8")
+throw_move = ExtResource("9")

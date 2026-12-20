@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/move_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+move_name = "Kick"
+animation_name = &"kick"
+startup_frames = 7
+active_frames = 4
+recovery_frames = 9
+damage = 9
+chip_damage = 1
+hitstun_frames = 17
+blockstun_frames = 12
+hitstop_frames = 5
+knockback = Vector2(2.1,0)
+hit_level = 1
+hitbox_offset = Vector3(1.045,1.42,0)
+hitbox_size = Vector3(1.77,0.56,1)
+causes_knockdown = false
+can_cancel_into = Array[StringName]([&"heavy_neutral"])

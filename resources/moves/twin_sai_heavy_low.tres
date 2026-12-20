@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/move_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+move_name = "Sweep"
+animation_name = &"heavy_low"
+startup_frames = 11
+active_frames = 5
+recovery_frames = 21
+damage = 11
+chip_damage = 2
+hitstun_frames = 36
+blockstun_frames = 11
+hitstop_frames = 6
+knockback = Vector2(6,4)
+hit_level = 2
+hitbox_offset = Vector3(0.97,0.48,0)
+hitbox_size = Vector3(1.62,0.56,1)
+causes_knockdown = true
+can_cancel_into = Array[StringName]([])
