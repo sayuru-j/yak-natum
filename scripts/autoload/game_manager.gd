@@ -9,9 +9,16 @@ var master := 0.8
 var sfx := 0.8
 var weapons := ["unarmed","kastane","kinissa","lansa","keththa","ethunu","pandam"]
 func go(scene:String):
+	stop_voice()
 	Engine.time_scale=1
 	get_tree().change_scene_to_file("res://scenes/main/"+scene+".tscn")
 var music:=0.8
+var voice:=0.9
+const VOICE_DIR="res://assets/audio/voice-over/"
+const SFX_DIR="res://assets/audio/sfx/"
+var narrator=AudioStreamPlayer.new()
+var voice_paths={}
+var current_line=""
 var muted:=false
 var quality:=2
 var screen_mode:=0
@@ -28,7 +35,7 @@ var show_combo:=true
 var show_fps:=false
 var bindings={}
 var defaults={}
-const SETTINGS=["master","music","sfx","muted","quality","screen_mode","resolution","vsync","fps_limit","joystick_mode","control_size","control_opacity","haptic","shake_level","reduced_flash","show_combo","show_fps","bindings"]
+const SETTINGS=["master","music","sfx","voice","muted","quality","screen_mode","resolution","vsync","fps_limit","joystick_mode","control_size","control_opacity","haptic","shake_level","reduced_flash","show_combo","show_fps","bindings"]
 var sounds={}
 var tracks={}
 var current_track=""
@@ -64,17 +71,24 @@ func _ready():
 	apply_settings()
 
 func setup_audio():
-	for bus in ["Music","SFX"]:
+	for bus in ["Music","SFX","Voice"]:
 		if AudioServer.get_bus_index(bus)<0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count-1,bus)
-	for file in ResourceLoader.list_directory("res://assets/audio"):
+	narrator.name="Narrator"
+	narrator.bus="Voice"
+	add_child(narrator)
+	for file in ResourceLoader.list_directory(VOICE_DIR):
+		if !file.ends_with(".ogg"): continue
+		var key=file.get_basename() if file.begins_with("ending_") else file.get_slice("_",0)
+		voice_paths[key]=VOICE_DIR+file
+	for file in ResourceLoader.list_directory(SFX_DIR):
 		if !file.ends_with(".wav"): continue
 		var cue=file.get_basename()
 		var player=AudioStreamPlayer.new()
 		player.name=cue
 		player.bus="SFX"
-		player.stream=load("res://assets/audio/"+file)
+		player.stream=load(SFX_DIR+file)
 		player.max_polyphony=3
 		player.volume_db=-9.0 if cue.begins_with("slash") or cue in ["menu","land","jump","knockdown"] else -6.0
 		add_child(player)
@@ -83,10 +97,26 @@ func setup_audio():
 		var player=AudioStreamPlayer.new()
 		player.name=track
 		player.bus="Music"
-		player.stream=load("res://assets/audio/"+track+".ogg")
+		player.stream=load(SFX_DIR+track+".ogg")
 		player.volume_linear=0.
 		add_child(player)
 		tracks[track]=player
+
+func narrate(key:String):
+	# Weapon selection redraws the encounter without changing the narration.
+	if current_line==key: return
+	stop_voice()
+	if !voice_paths.has(key):
+		push_warning("Missing narration for "+key)
+		return
+	current_line=key
+	narrator.stream=load(voice_paths[key])
+	if DisplayServer.get_name()!="headless": narrator.play()
+
+func stop_voice():
+	current_line=""
+	narrator.stop()
+	narrator.stream=null
 
 func play_music(track):
 	if current_track==track or DisplayServer.get_name()=="headless": return
@@ -103,6 +133,7 @@ func play_music(track):
 			crossfade.tween_callback(player.stop).set_delay(.51)
 
 func stop_audio():
+	stop_voice()
 	if crossfade: crossfade.kill()
 	current_track=""
 	for player in tracks.values(): player.stop()
@@ -119,7 +150,7 @@ func sound(id):
 	player.play()
 
 func apply_audio():
-	for bus in ["Master","Music","SFX"]:
+	for bus in ["Master","Music","SFX","Voice"]:
 		var idx=AudioServer.get_bus_index(bus)
 		var level=float(get(bus.to_lower()))
 		AudioServer.set_bus_volume_db(idx,linear_to_db(maxf(level,.00001)))

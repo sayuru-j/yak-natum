@@ -5,9 +5,28 @@ func run():
 	var gm=root.get_node("GameManager")
 	var s=gm.story
 	s.save_path="user://campaign-test.cfg"
+	assert(gm.voice_paths.size()==25)
+	for path in gm.voice_paths.values():
+		var clip=load(path)
+		assert(clip is AudioStreamOggVorbis and !clip.loop and clip.get_length()>0)
 	for take in [false,true]:
 		s.restart()
+		var home=load("res://scenes/main/dojo_home.tscn").instantiate()
+		root.add_child(home)
+		for page in 4:
+			s.page=page
+			home.show_page("story")
+			assert(gm.current_line=="%02d"%page)
 		s.page=4
+		for step in 14:
+			s.step=step
+			home.show_page("story")
+			assert(gm.current_line=="%02d"%(4+step))
+		s.step=0
+		home.show_page("home")
+		assert(gm.current_line=="" and gm.narrator.stream==null)
+		home.queue_free()
+		await process_frame
 		for k in 14:
 			s.active=true
 			s.choose(take and k==1)
@@ -21,11 +40,13 @@ func run():
 				assert(s.phase==6)
 				s.win()
 			else:
+				var victory_line="%02d"%(18+s.act()) if s.boss() else "22"
 				g.wins=[2,0]
 				g.stage="finish"
 				g.winner=g.a
 				g.wait=1
 				g._physics_process(0)
+				assert(gm.current_line==victory_line)
 			assert(s.step==k+1)
 			var copy=load("res://scripts/story.gd").new()
 			copy.save_path=s.save_path
@@ -37,6 +58,7 @@ func run():
 		var h=load("res://scenes/main/dojo_home.tscn").instantiate()
 		root.add_child(h)
 		h.show_page("story")
+		assert(gm.current_line==("ending_eclipse_dawn" if take else "ending_pure_dawn"))
 		assert(h.arena.layers[0].eclipse==take)
 		h.queue_free()
 		await process_frame

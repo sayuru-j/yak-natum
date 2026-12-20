@@ -11,6 +11,7 @@ func armory():
 	GameManager.armory=true
 	GameManager.go("dojo_home")
 func story_win(cleared,chapter):
+	GameManager.narrate("%02d"%(18+chapter) if cleared else "22")
 	var story=GameManager.story
 	modal("Mask sealed" if cleared else "Victory")
 	var message=story.AFTER[chapter] if cleared else "The deal is broken. Another islander wakes from the nightmare."

@@ -42,7 +42,8 @@ func show_tab(index):
 			slider("Master Volume","master",138)
 			slider("Music Volume","music",220)
 			slider("SFX Volume","sfx",302)
-			toggle("Mute All","muted",396)
+			slider("Voice Volume","voice",384)
+			toggle("Mute All","muted",478)
 		1:
 			choice("Graphics Quality","quality",["Low","Medium","High"],130)
 			if !OS.has_feature("mobile"):

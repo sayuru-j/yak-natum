@@ -36,6 +36,7 @@ func _physics_process(_dt):
 	if Input.is_action_just_pressed("pause") and mode!="home":
 		show_page("settings" if mode=="controls" else "home")
 func show_page(page):
+	if page!="story": GameManager.stop_voice()
 	if menu:
 		layer.remove_child(menu)
 		menu.queue_free()
@@ -105,15 +106,18 @@ func paragraph(t,y):
 	l.size=Vector2(361,140)
 func chapter():
 	if story.complete():
+		GameManager.narrate("ending_eclipse_dawn" if story.dealt else "ending_pure_dawn")
 		arena.sunrise(story.dealt)
 		heading("Eclipse Dawn" if story.dealt else "Pure Dawn","THE FIFTH SEAL")
 		paragraph(story.AFTER[4]+(" In the reflection, a dark ring holds fast. From inside my own shadow I hear a familiar voice. ‘A deal is a deal.’" if story.dealt else " My shadow falls behind me. It is mine alone. At the shrine, my teacher finally blows out the lamp."),198)
 		menu.button("New journey",499,confirm_restart,false,48,354)
 	elif story.page<story.INTRO.size():
+		GameManager.narrate("%02d"%story.page)
 		heading("Ten years ago","PROLOGUE    /    %d OF 4"%(story.page+1))
 		paragraph(story.INTRO[story.page],203)
 		menu.button("Continue",500,next_page,true,48,354)
 	else:
+		GameManager.narrate("%02d"%(4+story.step))
 		menu.label("ACT %d    /    "%(story.act()+1)+story.PLACES[story.act()].to_upper(),0,58,450,15,GOLD,true)
 		menu.label(story.ACTS[story.act()],0,98,450,23,MILK,true,true)
 		menu.label("ENCOUNTER %02d    /    "%(story.step+1)+story.bout()[1].to_upper(),0,164,450,16,GOLD,true)
