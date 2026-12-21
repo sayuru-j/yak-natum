@@ -15,6 +15,18 @@ func run():
 			if !file.ends_with(".tscn"): continue
 			var scene=load("res://scenes/"+dir+"/"+file).instantiate()
 			root.add_child(scene)
+			if file=="dojo_arena.tscn":
+				for id in range(-1,6):
+					scene.theme(id)
+					assert(scene.stage.get_node("Boards").mesh!=null)
+					var sky=scene.layers[0]
+					assert(sky.has_node("Chani") and sky.has_node("Rivi")==(id==5))
+					for part in scene.stage.get_children():
+						if !(part is MeshInstance3D or part is MultiMeshInstance3D): continue
+						var paint=part.material_override
+						assert(paint.shader==preload("res://assets/shaders/cel_character.gdshader"))
+						assert(paint.next_pass.shader==preload("res://assets/shaders/ink_outline.gdshader"))
+					await process_frame
 			if file=="match.tscn":
 				scene.set_physics_process(false)
 				assert(scene.cam.projection==Camera3D.PROJECTION_PERSPECTIVE)

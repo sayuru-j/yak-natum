@@ -12,6 +12,8 @@ uniform vec3 rim_color : source_color = vec3(0.58, 0.89, 1.0);
 uniform float rim_threshold = 0.67;
 uniform float rim_strength = 0.75;
 uniform float steel = 0.0;
+#include "res://assets/shaders/stage_surface.gdshaderinc"
+uniform vec3 self_light : source_color = vec3(0.0);
 uniform float hit_flash = 0.0;
 
 #include "res://assets/shaders/whip.gdshaderinc"
@@ -21,18 +23,28 @@ void vertex() {
 
 void fragment() {
 	vec3 base = texture(albedo_tex, UV).rgb * albedo_color.rgb;
+	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX,1.)).xyz;
+	if (surface_kind!=0) {
+		base = stage_surface(base,world,UV);
+	}
 	float value = dot(base, vec3(0.30, 0.59, 0.11));
 	// Retain local costume colour while letting the key light colour skin and steel.
 	vec3 pigment = mix(base, vec3(value), 0.58 * neon);
 	float facing = max(dot(NORMAL, VIEW), 0.0);
 	float ink = 1.0 - smoothstep(0.10, 0.17, facing);
+	if (surface_kind!=0) ink *= .45;
 	float crease = smoothstep(0.55, 1.15, length(fwidth(NORMAL)));
 	ink = max(ink, crease * 0.88);
 	ALBEDO = pigment * (1.0 - ink);
 	// Keep a thin black contour outside the reflected light.
 	float rim = smoothstep(rim_threshold - 0.02, rim_threshold + 0.02, 1.0 - facing);
 	rim *= smoothstep(-0.2, 0.25, dot(NORMAL, normalize(vec3(-0.8, 0.6, 0.0))));
-	EMISSION = mix(rim_color * rim_strength * rim * (1.0 - ink), vec3(1.0), hit_flash);
+	EMISSION = mix(self_light + rim_color * rim_strength * rim * (1.0 - ink), vec3(1.0), hit_flash);
+	if (surface_kind!=0) {
+		float haze = smoothstep(3.4,17.,-world.z);
+		EMISSION += .105*base + haze*haze_color*.78;
+		ALBEDO *= 1.-.62*haze;
+	}
 }
 
 void light() {

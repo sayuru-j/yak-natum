@@ -5,6 +5,9 @@ const RED=Color("bb482d")
 const INK=Color("16121c")
 var font=SystemFont.new()
 var sans=SystemFont.new()
+func summit_material():
+	return preload("res://assets/shaders/rivi.tres") if GameManager.story.daylight else preload("res://assets/shaders/chani.tres")
+
 func fit_ui():
 	if !is_inside_tree(): return
 	var view=get_viewport_rect().size

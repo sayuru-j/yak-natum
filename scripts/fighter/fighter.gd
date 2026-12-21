@@ -59,6 +59,7 @@ func awaken():
 func change_form(awakened):
 	visual.setup_kid(awakened)
 	visual.equip(weapon,weapon_variant)
+	refresh()
 	set_devil(awakened or blessing<0)
 	if awakened:
 		visual.Cel.set_parameter(visual,"key_tint",Color("ff8127"))
@@ -118,6 +119,7 @@ func equip(w):
 		weapon.trail_color=Color("ffcf55") if variant[2]==6 else Color("91e1ff")
 	weapon_variant=variant[2] if variant else -1
 	visual.equip(weapon,weapon_variant)
+	refresh()
 	set_devil(visual.devil_rig)
 func reset(id):
 	end_yakku()
@@ -226,16 +228,23 @@ func refresh():
 	var h=1.47 if low else 2.47
 	hurt.fit(Vector3(0,h/2,0),Vector3(.62,h,.8))
 	hit.enable(active())
-	visual.swing=0
+	visual.strike_weight=0.
 	var key=S.NAMES[fsm.state]
-	var t=float(fsm.frame)/maxi(1,fsm.duration)
-	if key.begins_with("walk"): t=(clock%32)/32.0
+	var t=float(fsm.frame)/maxi(1,fsm.duration-1)
+	if fsm.state==S.JUMP:
+		# Jump is untimed in the FSM. Velocity tracks the physics arc even
+		# when the fighter returns to jump after an aerial attack.
+		t=clampf((8.65-velocity.y)/17.3,0.,1.)
 	if fsm.state==S.ATTACK:
 		key=String(move.animation_name)
-		var f=fsm.frame-move.startup_frames
-		t=1.0-clampf(float(f-move.active_frames)/move.recovery_frames,0,1)
-		if f<0: t=(1.0+float(f)*3/move.startup_frames) if f*2>=-move.startup_frames else -float(f+move.startup_frames)/move.startup_frames
-		if active(): visual.swing=.06-float(f)/move.active_frames*.44
+		var frames=move.startup_frames+move.active_frames+move.recovery_frames
+		t=float(fsm.frame)/maxi(1,frames-1)
+		# Aim only the prop, never the bones or collision shapes. The supplied
+		# general clips have no weapon-specific wrist orientation.
+		var wind=smoothstep(0.,float(move.startup_frames),float(fsm.frame))
+		var recover=smoothstep(float(move.startup_frames+move.active_frames),float(frames),float(fsm.frame))
+		visual.strike_weight=wind*(1.-recover)
+		visual.strike_target=move.hitbox_offset+Vector3.RIGHT*move.hitbox_size.x*.32
 		if active(): hit.fit(move.hitbox_offset*Vector3(face,1,0),move.hitbox_size)
 	if fsm.state==S.KO: t=minf(1,fsm.frame/32.0)
 	visual.pose(key,t,clock)

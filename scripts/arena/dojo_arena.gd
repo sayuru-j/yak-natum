@@ -2,6 +2,8 @@ extends Node3D
 var cam=preload("res://scripts/arena/arena_camera.gd").new()
 var layers=[]
 var night=ShaderMaterial.new()
+@export_range(-1,6) var initial_theme:int=-1
+var stage:Node3D
 var mist=ColorRect.new()
 func _ready():
 	night.shader=preload("res://assets/shaders/night_ink.gdshader")
@@ -17,6 +19,7 @@ func _ready():
 	cam.environment.fog_density=.008
 	var key=DirectionalLight3D.new()
 	key.rotation_degrees=Vector3(-35,32,0)
+	key.light_cull_mask=1
 	add_child(key)
 	var world=WorldEnvironment.new()
 	world.environment=cam.environment
@@ -58,6 +61,7 @@ func _ready():
 	dust.preprocess=6
 	dust.position=Vector3(0,3,-1)
 	add_child(dust)
+	theme(initial_theme)
 func fit_arena():
 	mist.size=get_viewport().get_visible_rect().size
 	for art in layers:
@@ -67,13 +71,27 @@ func _process(_dt):
 		var a=layers[i]
 		a.scale=Vector2.ONE*7.2/cam.current_zoom
 		a.position=mist.size*.5-Vector2(640,360)*a.scale.x-Vector2(cam.position.x*(10+i*43),225/cam.center_y*(cam.center_y-cam.position.y))*a.scale.x
-func theme(id):
-	mist.material.set_shader_parameter("moonlit",id in [-1,0,1,3,4])
+func theme(id,show_stage=true):
+	var moonlit=id in [-1,0,1,3,4]
+	var blue_moon=id==1
+	if stage:
+		stage.free()
+		stage=null
+	if show_stage and id!=6:
+		stage=preload("res://scripts/arena/stage.gd").new()
+		add_child(stage)
+		stage.build(id,moonlit and !blue_moon)
+	layers[0].visible=show_stage or id==6
+	layers[2].visible=id==6
+	night.set_shader_parameter("blue_moon",blue_moon)
+	mist.material.set_shader_parameter("blue_moon",blue_moon)
+	mist.material.set_shader_parameter("moonlit",moonlit)
 	for art in layers:
-		art.material=night if id in [-1,0,1,3,4] else null
+		art.material=night if moonlit else null
 		if id!=6: art.modulate=Color.WHITE
-		if art.place_id!=id:
+		if art.place_id!=id or (art.index==0 and !art.primary):
 			art.place_id=id
+			if art.index==0: art.set_sky()
 			art.queue_redraw()
 func sunrise(eclipse):
 	var dawn=layers[0]

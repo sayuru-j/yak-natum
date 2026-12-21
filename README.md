@@ -51,6 +51,20 @@ The frame controller runs at 60 Hz. Move resources specify attack windows and ca
 
 Fighters and portraits use the supplied kid and devil GLBs. The seven Armoury loadouts use the FBX models and base colour textures in `assets/models/weapons`. Godot splits the paired wraps and daggers on import using `scripts/fighter/import_weapon.gd`. Grip positions and sizes are defined in `scripts/fighter/weapon.gd`. The story staff and sickle, arena layers and visual effects are generated at runtime. The WAV effects and looping OGG tracks live in `assets/audio/sfx`. Story narration uses the 25 OGG clips in `assets/audio/voice-over`. Adjust Voice Volume in Settings → Audio. Music controls both the shrine ambience and Yak Bera drums. Typography uses system fonts with fallback. See **build/Duel.png** for a captured frame.
 
+### Combat animations
+
+Both Kid forms share the AnimationLibrary at `assets/animations/combat.res`. The 19 FBX sources live in `assets/animations/mixamo/`. Keep the state filenames and import at 60 FPS with immutable track removal off. The optional overrides are `slash_spear.fbx`, `slash_dual.fbx` and `slash_heavy.fbx`. Without them the weapon uses the corresponding general attack clip.
+
+After replacing a source, run these commands from the project root with Godot on PATH.
+
+```sh
+godot --headless --import
+godot --headless --script tools/retarget_mixamo.gd
+godot --headless --script tests/combat_animation.gd
+```
+
+The conversion maps the source T-pose to the Kid skeleton and removes horizontal and depth translation. Loops sample the simulation clock. Attacks sample the current move frame, so changing frame data also changes the playback speed. Hand sockets carry the weapons and the trail samples come from the weapon tips.
+
 ### Yakku Form
 
 The Dream Devil left a trace of his curse when you broke the seal. After ten years with Chani’s Guardian, you can channel that darkness for eight seconds once per round. The training dojo lets you awaken again as soon as the effect expires.

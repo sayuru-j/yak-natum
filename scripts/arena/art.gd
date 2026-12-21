@@ -67,20 +67,51 @@ func branch(p:Vector2,a:float,l:float,n:int,c:Color):
 			var across=tip.orthogonal()*rr(.15,.36)
 			var tone=c.lerp(highlight,rr(.03,.31) if i>32 else rr(.0,.08))
 			draw_colored_polygon([t-tip,t+across,t+tip,t-across*.58],tone)
-func lantern(x,y,s):
-	var ink=Color("291424")
-	line(x,-60,x,y,ink,3)
-	glow(x,y,153*s,Color("ff862c"))
-	for i in 11:
-		var w=(22-abs(5-i)*1.4)*s
-		rect(x-w,y+(i-5)*6*s,2*w,5.8*s,Color("ff6734").lerp(Color("fff2a4"),1-abs(5-i)*.18))
-	for i in [-1,1]:
-		rect(x-15*s,y+i*35*s,30*s,7*s,ink)
-	glow(x,y,40*s,Color("ffb846"))
+var eclipse=false:
+	set(value):
+		eclipse=value
+		if primary: primary.material.set_shader_parameter("eclipse",value)
+var primary:ColorRect
+
+func orb(center:Vector2,radius:float,solar:bool,captive=false):
+	var body=ColorRect.new()
+	body.name="Rivi" if solar else "Chani"
+	body.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	body.size=Vector2.ONE*radius*3.6
+	body.position=center-body.size*.5
+	var paint=ShaderMaterial.new()
+	paint.shader=preload("res://assets/shaders/celestial.gdshader")
+	paint.set_shader_parameter("solar",solar)
+	paint.set_shader_parameter("captive",captive)
+	paint.set_shader_parameter("blood",place_id==4)
+	paint.set_shader_parameter("violet",place_id in [-1,0,3])
+	body.material=paint
+	add_child(body)
+	return body
+
+func sky_x():
+	# Leave room for Chani beside the chains and Rivi beside the ending text.
+	return {5:478,6:910}.get(place_id,668)
+
+func set_sky():
+	primary=null
+	for child in get_children(): child.free()
+	eclipse=false
+	var center=Vector2(sky_x(),265)
+	primary=orb(center,120 if place_id==-1 else 105,place_id==6)
+	if place_id==5:
+		orb(Vector2(861,247),102,true,true)
+		var chains=Node2D.new()
+		add_child(chains)
+		chains.draw.connect(draw_chains.bind(chains))
+
+func draw_chains(chains):
 	for d in [-1,1]:
-		line(x+d*10*s,y-32*s,x+d*13*s,y+29*s,Color("be4d244f"),1.5)
-	line(x,y+39*s,x,y+78*s,Color("a42d19"),5*s)
-var eclipse=false
+		for j in range(-32,33):
+			var p=Vector2(861+12*j,247+d*8*j)
+			chains.draw_arc(p,10,0,TAU,12,Color("110f21"),4,true)
+			chains.draw_arc(p,10,3.6,5.4,6,Color("ac5141"),1.5,true)
+
 var place_id=-1
 func _draw():
 	if place_id>=0:
@@ -93,8 +124,7 @@ func _draw():
 		for j in 5:
 			for i in 130:
 				rect(left,j*130+i-30,right-left,1.1,colors[j].lerp(colors[j+1],i/130.0))
-		glow(667,328,367,Color("baccff"))
-		draw_circle(Vector2(667,328),134,Color("f3f5ff"),true,-1,true)
+		glow(668,265,367,Color("baccff"))
 		for j in 52:
 			var x=rr(-300,1500)
 			var y=rr(10,445)
@@ -116,64 +146,11 @@ func _draw():
 	elif index==1:
 		ridge(525,36,Color("3e3b60"),true)
 		var ink=Color("282542")
-		for x in range(left,right,88):
-			rect(x,492,12,98,ink)
-			rect(x-3,489,18,7,ink)
-			draw_circle(Vector2(x+6,485),7,ink)
-			rect(x,510,90,9,ink)
-			rect(x,554,90,6,ink)
 		for side in [-1,1]:
 			var x=640+side*623
 			rect(x-17,410,34,180,ink)
 			branch(Vector2(x,418),-1.57-side*.38,145,6,ink)
 			branch(Vector2(x,320),-1.57-side*.91,104,5,ink)
-	else:
-		var ink=Color("160f1d")
-		rect(left,top,100-left,585-top,Color("332039"))
-		rect(1180,top,right-1180,585-top,Color("332039"))
-		for x in [left,1180]:
-			var width=100-left if x==left else right-1180
-			for k in ceili(width/30.):
-				rect(x+30*k,-60,5,650,ink)
-			for k in 16:
-				rect(x,k*39,width,6,ink)
-		for x in [82,1198]:
-			rect(x-27,-50,54,650,ink)
-			rect(x+(-26 if x>640 else 23),-50,3,650,Color("8f3930"))
-			rect(x-35,531,70,60,ink)
-			rect(x-34,540,68,3,Color("85352b"))
-		rect(left,top,right-left,37-top,ink)
-		for x in range(0,1300,49):
-			rect(x,36,26,13,ink)
-		for x in [162,1118]:
-			lantern(x,197,.95)
-		rect(left,585,right-left,bottom-585,ink)
-		floor_extension(ink)
-		for i in 145:
-			var c=Color("504466").lerp(ink,minf(i/120.0,1))
-			rect(left,585+i,right-left,1,c)
-			var w=rr(48,286)
-			rect(660-w+rr(-52,52),585+i,w*2,1,Color("d1c8fc",rr(.01,.34)*(1-i/146.0)))
-		for i in 550:
-			rect(rr(-300,1500),rr(586,720),rr(3,145),rr(.5,2),Color(ink,.32))
-		for i in range(-ceili((right-left)/200.),ceili((right-left)/200.)+1):
-			line(640+i*100,585,640+i*(100+.56*(bottom-585)),bottom,ink,2)
-		for y in [586,602,631,674,719]:
-			rect(left,y,right-left,3,ink)
-		for i in 45:
-			var x=rr(0,1280)
-			var y=rr(590,710)
-			line(x,y,x+rr(3,12),y+rr(-3,3),Color("a391ae",.54),1.5)
-func mask_art(x,y,i):
-	var c=Color(["21959b","bf3631","bd7bc8","83553f","df7d24"][i%5])
-	draw_circle(Vector2(x,y),28,Color("140f20"))
-	draw_circle(Vector2(x,y),24,c)
-	for d in [-1,1]:
-		poly([x+d*9,y-19,x+d*29,y-37,x+d*22,y-7],c)
-		draw_circle(Vector2(x+d*11,y-4),8,Color("ffda74"))
-		draw_circle(Vector2(x+d*11,y-4),4,Color.BLACK)
-		if d==-1: rect(x-14,y+8,28,9,Color("2b1224"))
-		poly([x+d*13,y+10,x+d*8,y+10,x+d*9,y+23],Color("fff3bc"))
 func lamp(x,y):
 	var metal=Color("af6934")
 	line(x,y,x,y+99,metal,6)
@@ -193,21 +170,9 @@ func island(id):
 		for y in range(top,620):
 			var t=clampf(y/510.,0,1)
 			rect(left,y,right-left,1.1,ink.lerp(mid,t*2) if t<.5 else mid.lerp(sky,t*2-1))
-		var x=478 if id==5 else 668
+		var x=sky_x()
 		glow(x,265,268,sky)
-		draw_circle(Vector2(x,265),112,Color("ff5034") if id==4 else sky)
-		draw_circle(Vector2(x,265),104,Color("fff5cf") if id==6 else Color("edf4ff"))
-		if id==6 and eclipse: draw_circle(Vector2(x+24,235),93,ink)
-		if id==5:
-			glow(861,247,227,Color("ff7126"))
-			draw_circle(Vector2(861,247),109,Color("ff8b22"))
-			draw_circle(Vector2(861,247),94,ink)
-			for k in 27:
-				var p=Vector2.from_angle(k*.233)
-				draw_line(Vector2(861,247)+p*91,Vector2(861,247)+p*rr(104,138),ink,9,true)
-			for d in [-1,1]:
-				for j in range(-32,33):
-					draw_arc(Vector2(861+12*j,247+d*8*j),10,0,TAU,12,ink,4,true)
+		if id==5: glow(861,247,227,Color("ff7126"))
 		ridge(445,49,mid.lerp(sky,.42),false)
 		if id==0:
 			tower(282,310,.89,mid.lerp(sky,.2))
@@ -233,10 +198,11 @@ func island(id):
 				rect(x+24,y,5,37,mid)
 			for j in 55: rect(rr(-240,1200),rr(418,572),rr(154,504),rr(4,17),Color(sky,.052))
 		else:
-			for x in [122,1158]:
-				rect(x-31,10,62,587,ink)
-				rect(x-34,128,68,12,mid)
-				lamp(x+(-65 if x>640 else 65),409)
+			if id==6:
+				for x in [122,1158]:
+					rect(x-31,10,62,587,ink)
+					rect(x-34,128,68,12,mid)
+					lamp(x+(-65 if x>640 else 65),409)
 			rect(left,top,right-left,100-top,ink)
 			if id==2:
 				for x in range(150,1161,18):
@@ -247,12 +213,6 @@ func island(id):
 					draw_circle(Vector2(x,473),61,Color("c17b47"))
 					for k in 16:
 						draw_circle(Vector2(x,473)+Vector2.from_angle(k*TAU/16)*53,4,ink)
-			if id==3:
-				for j in 18:
-					var x=88+(j%9)*138
-					var y=163+84*(j/9)
-					line(x,95,x,y,ink,3)
-					mask_art(x,y,j)
 		for x in [0,1280]:
 			branch(Vector2(x,400),-1.5,127,6,ink)
 			var d=1 if x==0 else -1
@@ -265,9 +225,6 @@ func island(id):
 			rect(rr(314,684),585+i,rr(80,362),1,Color(sky,.13))
 		for j in 510: rect(rr(-210,1420),rr(586,720),rr(4,140),2,Color(ink,.42))
 		for y in [586,614,658,714]: rect(left,y,right-left,3,ink)
-		if id==0:
-			lamp(236,487)
-			lamp(1010,487)
 func floor_extension(ink):
 	if bottom<=850: return
 	for y in range(720,bottom,54):

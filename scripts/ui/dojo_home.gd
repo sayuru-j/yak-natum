@@ -11,6 +11,7 @@ func _ready():
 	super()
 	story.active=false
 	GameManager.play_music(GameManager.SHRINE)
+	arena.initial_theme=6
 	add_child(arena)
 	add_child(layer)
 	arena.add_child(hero)
@@ -49,7 +50,7 @@ func show_page(page):
 	arena.cam.current_zoom=arena.cam.zoom
 	arena.cam.fit_view()
 	frame_summit()
-	arena.theme(6 if page=="story" and story.complete() else 0)
+	arena.theme(6 if page=="story" and story.complete() else 0,false)
 	hero.visible=page!="story" or !story.complete()
 	hero.equip(story.ARMS[story.arm] if page in ["home","story"] else GameManager.weapon)
 	hero.visual.Cel.set_parameter(hero.visual,"neon",0.06)
@@ -158,7 +159,7 @@ func fight(deal):
 	story.active=true
 	start(false)
 func refresh_summit():
-	summit.material=null if story.daylight else preload("res://assets/shaders/chani.tres")
+	summit.material=summit_material()
 func frame_summit():
 	if !summit.visible:
 		hero.position=Vector3(.94,0,0)

@@ -26,8 +26,8 @@ var flash_ticks=0
 func _ready():
 	practice=GameManager.training
 	GameManager.play_music(GameManager.SHRINE if practice else GameManager.DRUMS)
+	arena.initial_theme=story.act()+1 if story.active else (0 if practice else -1)
 	add_child(arena)
-	arena.theme(story.act()+1 if story.active else (0 if practice else -1))
 	for f in fighters: arena.add_child(f)
 	a.setup(0,story.ARMS[story.arm] if story.active else GameManager.weapon)
 	b.setup(1,GameManager.weapons.pick_random() if GameManager.enemy=="random" else GameManager.enemy,practice)
@@ -153,7 +153,17 @@ func _physics_process(_dt):
 				trail.thrust=trail.style=="lansa" and f.move.animation_name!=&"heavy_low"
 			var hot=f.devil_form or str(f.move.animation_name).begins_with("heavy") or trail.style=="pandam"
 			var tint=Color("ff4714" if hot else "09eaff")
-			trail.sweep(cam.unproject_position(f.global_position+Vector3.UP*f.move.hitbox_offset.y),f.move.hitbox_size.x*225/cam.center_y,tint,f.face,f.move.active_frames)
+			var origin=cam.unproject_position(f.global_position+Vector3.UP*f.move.hitbox_offset.y)
+			var radius=f.move.hitbox_size.x*225/cam.center_y
+			trail.sweep(origin,radius,tint,f.face,f.move.active_frames)
+			if trail.style!="" and f.visual.weapon_kind!=0:
+				trail.follow(f.visual.grips[0],cam)
+				if f.visual.grips[1]:
+					var second_trail=preload("res://scenes/vfx/slash_trail.tscn").instantiate()
+					fx.add_child(second_trail)
+					second_trail.style=trail.style
+					second_trail.sweep(origin,radius,tint,f.face,f.move.active_frames)
+					second_trail.follow(f.visual.grips[1],cam)
 	var first=a if a.connects(b) else b
 	var second=b if first==a else a
 	if first.connects(second):

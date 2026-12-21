@@ -88,7 +88,7 @@ func modal(title):
 	blocker.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	blocker.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	blocker.show_behind_parent=true
-	if !GameManager.story.daylight: blocker.material=preload("res://assets/shaders/chani.tres")
+	blocker.material=summit_material()
 	blocker.mouse_filter=Control.MOUSE_FILTER_STOP
 	place(blocker,-position.x,-position.y,get_viewport_rect().size.x,get_viewport_rect().size.y)
 	label("Y A K   N A T U M",414,70,452,15,GOLD,true,true)

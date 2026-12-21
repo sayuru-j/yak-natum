@@ -1,5 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
+uniform bool blue_moon = false;
 uniform bool moonlit = true;
 float hash(vec2 p){
 	vec3 q=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
@@ -31,5 +32,6 @@ void fragment(){
 		light=mix(vec3(.33,.12,.81),vec3(1.,.37,.75),n);
 		a+=.24*smoothstep(.31,.66,uv.y)*(1.-smoothstep(.72,.82,uv.y))*haze;
 	}
+	if(blue_moon) light=mix(vec3(.13,.31,.34),vec3(.74,.93,.91),n);
 	COLOR=vec4(mix(light,vec3(.044,.012,.086),vignette),a+.59*vignette);
 }
