@@ -34,6 +34,28 @@ func run():
 			var g=load("res://scenes/main/match.tscn").instantiate()
 			root.add_child(g)
 			g.set_physics_process(false)
+			var model={3:"kalu_yaka",6:"riri_yaka",12:"mahasona"}.get(k,"")
+			var rig=g.b.visual
+			if model!="":
+				var folder="res://assets/models/devils/"+model+"/"
+				assert(rig.kid.scene_file_path==folder+model+".glb")
+				assert(g.hud.enemy_portrait.resource_path=="res://assets/portraits/"+model+".png")
+				assert(rig.combat.resource_path==folder+"combat.res")
+				for key in rig.COMBAT.get_animation_list():
+					assert(rig.combat.has_animation(key))
+					rig.pose(key,.45,27)
+					await process_frame
+					for i in 2:
+						var grip=rig.grips[i]
+						if !grip: continue
+						var hand=rig.kid_held[i].bone_idx
+						var palm=rig.kid_skeleton.global_transform*rig.kid_skeleton.get_bone_global_pose(hand)
+						assert(grip.global_position.distance_to(palm.origin)<.1)
+						assert(grip.global_transform.is_finite())
+				g.begin()
+				assert(rig.kid.scene_file_path==folder+model+".glb")
+			else:
+				assert(rig.combat==rig.COMBAT)
 			assert(g.a.power==(1.3 if take and k==1 else 1.0))
 			if k==13:
 				g.wins=[1,0]

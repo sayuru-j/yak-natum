@@ -31,11 +31,14 @@ func _ready():
 	add_child(arena)
 	for f in fighters: arena.add_child(f)
 	a.setup(0,story.ARMS[story.arm] if story.active else GameManager.weapon)
-	b.setup(1,GameManager.weapons.pick_random() if GameManager.enemy=="random" else GameManager.enemy,practice)
+	var model_id=story.opponent_model()
+	b.setup(1,GameManager.weapons.pick_random() if GameManager.enemy=="random" else GameManager.enemy,practice,model_id)
 	add_child(ui)
 	ui.add_child(fx)
 	ui.add_child(hud)
 	hud.game=self
+	if model_id!="":
+		hud.enemy_portrait=load("res://assets/portraits/"+model_id+".png")
 	hud.setup_yakku()
 	if practice: hud.training_bar()
 	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():

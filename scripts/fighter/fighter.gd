@@ -39,10 +39,10 @@ func _ready():
 	shadow.name="Shadow"
 	add_child(hit)
 	add_child(hurt)
-func setup(id,w,training_dummy=false):
+func setup(id,w,training_dummy=false,model_id=""):
 	hit.setup(1 if id==0 else 4,8 if id==0 else 2)
 	hurt.setup(2 if id==0 else 8,4 if id==0 else 1)
-	visual.setup_kid(id==1 or training_dummy)
+	visual.setup_kid(id==1 or training_dummy,model_id)
 	equip(w)
 	reset(id)
 var power=1.0

@@ -12,8 +12,15 @@ func _initialize():
 	call_deferred("bake")
 
 func bake():
+	# Pass a devil folder name after -- to bake for its own rest pose.
+	var args=OS.get_cmdline_user_args()
+	var model="res://assets/models/kid/kid_idle.glb"
+	var output=OUTPUT
+	if !args.is_empty():
+		model="res://assets/models/devils/%s/%s.glb"%[args[0],args[0]]
+		output=model.get_base_dir()+"/combat.res"
 	var library=AnimationLibrary.new()
-	var target=load("res://assets/models/kid/kid_idle.glb").instantiate()
+	var target=load(model).instantiate()
 	var rig=target.find_child("Skeleton3D",true,false)
 	for key in LOOP+TIMED+OPTIONAL:
 		var path=SOURCE+key+".fbx"
@@ -31,7 +38,7 @@ func bake():
 			return
 		library.add_animation(key,result)
 	target.free()
-	var err=ResourceSaver.save(library,OUTPUT,ResourceSaver.FLAG_COMPRESS)
+	var err=ResourceSaver.save(library,output,ResourceSaver.FLAG_COMPRESS)
 	print("Combat library: ",library.get_animation_list().size()," clips, ",error_string(err))
 	quit(err)
 

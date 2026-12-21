@@ -14,7 +14,9 @@ var devil_rig=false
 var strike_target=Vector3.ZERO
 var strike_weight=0.
 
-func setup_kid(devil=false):
+var combat:AnimationLibrary
+
+func setup_kid(devil=false,model_id=""):
 	if kid:
 		remove_child(kid)
 		kid.queue_free()
@@ -22,6 +24,11 @@ func setup_kid(devil=false):
 		grips=[null,null]
 	devil_rig=devil
 	var scene=preload("res://assets/models/kid_devil_version/kid_devil_idle.glb") if devil else preload("res://assets/models/kid/kid_idle.glb")
+	combat=COMBAT
+	if model_id!="":
+		var folder="res://assets/models/devils/"+model_id+"/"
+		scene=load(folder+model_id+".glb")
+		combat=load(folder+"combat.res")
 	kid=scene.instantiate()
 	add_child(kid)
 	kid.scale=Vector3.ONE*1.32
@@ -29,7 +36,7 @@ func setup_kid(devil=false):
 	kid_skeleton=kid.find_child("Skeleton3D",true,false)
 	kid_animation=kid.find_child("AnimationPlayer",true,false)
 	kid_animation.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	kid_animation.add_animation_library("combat",COMBAT)
+	kid_animation.add_animation_library("combat",combat)
 	Cel.apply_cel_material(kid)
 	for name in ["LeftHand","RightHand","LeftForeArm","RightForeArm"]:
 		kid_bones[name]=kid_skeleton.find_bone("mixamorig_"+name)
@@ -59,12 +66,12 @@ func equip(w,kind=-1):
 
 func pose(key:String,t:float,clock:float,record_tips:=true):
 	var clip=key
-	if key in CUTS and OVERRIDES.has(style) and COMBAT.has_animation(OVERRIDES[style]):
+	if key in CUTS and OVERRIDES.has(style) and combat.has_animation(OVERRIDES[style]):
 		clip=OVERRIDES[style]
-	if !COMBAT.has_animation(clip): clip="idle"
+	if !combat.has_animation(clip): clip="idle"
 	var path="combat/"+clip
 	if kid_animation.current_animation!=path: kid_animation.play(path)
-	var anim=COMBAT.get_animation(clip)
+	var anim=combat.get_animation(clip)
 	var progress=clampf(t,0.,1.)
 	var time=fmod(clock/60.,anim.length) if anim.loop_mode==Animation.LOOP_LINEAR else progress*anim.length
 	kid_animation.seek(time,true)
@@ -94,7 +101,7 @@ func pose_grips(key,progress,clock,record_tips):
 			var shaft=palms[1].direction_to(palms[0])
 			# Generic attack clips sometimes cross the palms. Keep the tip
 			# forward on strikes when no dedicated spear clip was supplied.
-			if key in CUTS and !COMBAT.has_animation("slash_spear"):
+			if key in CUTS and !combat.has_animation("slash_spear"):
 				var target=center.direction_to(strike_target)
 				shaft=shaft.lerp(target,strike_weight).normalized()
 			rotation_basis=Basis(Quaternion(Vector3.UP,shaft))

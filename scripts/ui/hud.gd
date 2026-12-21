@@ -25,6 +25,7 @@ const PORTRAITS=[
 	preload("res://assets/portraits/devil.png"),
 	preload("res://assets/portraits/yakku.png")
 ]
+var enemy_portrait:Texture2D=PORTRAITS[1]
 const BLACK=Color("0a0810")
 
 
@@ -94,7 +95,7 @@ func portrait(i):
 	for point in points:
 		shades.append(PLUM.lerp(accent,.08+.45*(point.y-17.)/88.))
 	draw_polygon(points,shades)
-	draw_polygon(points,PackedColorArray([Color.WHITE]),uv,PORTRAITS[2 if active else i])
+	draw_polygon(points,PackedColorArray([Color.WHITE]),uv,enemy_portrait if i==1 else PORTRAITS[2 if active else 0])
 	draw_polyline(points+PackedVector2Array([points[0]]),BLACK,2,true)
 	diamond(center+Vector2(0,44),8,BLACK)
 	diamond(center+Vector2(0,44),5,accent)

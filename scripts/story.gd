@@ -2,6 +2,10 @@ extends RefCounted
 const ACTS=["Village of the Desperate","The Blood Tovil","Hall of Eighteen Masks","The Graveyard Gate","Eclipse Peak"]
 const PLACES=["Asarana Kama","The ritual clearing","The ruined Walawwa","Sohona","The mountain shrine"]
 const BOSSES=["Kalu Yaka","Riri Yaka","Maha Kola Sanniya","Mahasona","The Dream Devil"]
+const DEVIL_MODELS={"Kalu Yaka":"kalu_yaka","Riri Yaka":"riri_yaka","Mahasona":"mahasona"}
+func opponent_model():
+	return DEVIL_MODELS.get(bout()[1],"") if active and !complete() else ""
+
 const NAMES=["Angampora","Kinissa","Kastane","Ethunu Kaduwa","Exorcist’s Kastane","Lansa","Dual Pandam","Keththa"]
 const ARMS=["unarmed","kinissa","kastane","ethunu","blessed","lansa","pandam","keththa"]
 const INTRO=[
@@ -99,8 +103,6 @@ func prepare(game):
 	if boss():
 		phase=act()+1
 		match act():
-			0:
-				enemy.visual.scale.y=.88
 			1:
 				chip=4
 				tint="ff123d"
@@ -109,7 +111,6 @@ func prepare(game):
 				power=[1.,1.35,1.][round_index]
 				title=["Trickster","Bruiser","Spear"][round_index]
 			3:
-				enemy.visual.scale=Vector3.ONE*1.26
 				power=1.28
 			4:
 				if game.wins[0]>0:
