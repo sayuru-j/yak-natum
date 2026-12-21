@@ -23,6 +23,7 @@ var yakku_request=false
 var winner
 var flashed
 var flash_ticks=0
+var interpolating=false
 func _ready():
 	practice=GameManager.training
 	GameManager.play_music(GameManager.SHRINE if practice else GameManager.DRUMS)
@@ -41,6 +42,7 @@ func _ready():
 		ui.add_child(preload("res://scripts/ui/touch.gd").new())
 	begin()
 func begin():
+	interpolating=false
 	yakku_request=false
 	ai=AI.new(GameManager.difficulty)
 	if story.active:
@@ -70,7 +72,15 @@ func toggle_pause():
 		pause_menu.open(self)
 	cam.set_physics_process(!pause_menu)
 	if ui.has_node("Touch"): ui.get_node("Touch").visible=!pause_menu
+func _process(_delta):
+	if !interpolating or pause_menu or stop>0 or !is_physics_processing(): return
+	if !GameManager.interpolate_fighters(): return
+	var fraction=Engine.get_physics_interpolation_fraction()
+	for f in fighters:
+		if stage!="finish" or f.hp==0: f.render_between_ticks(fraction)
+
 func _physics_process(_dt):
+	interpolating=false
 	if stage=="result": return
 	if Input.is_action_just_pressed("pause"): toggle_pause()
 	if pause_menu: return
@@ -87,6 +97,9 @@ func _physics_process(_dt):
 		if child.has_method("step"): child.step()
 	hud.step()
 	if stage=="intro":
+		for f in fighters:
+			f.advance_idle()
+		interpolating=true
 		wait-=1
 		if wait==31:
 			GameManager.sound("fight_bell")
@@ -101,6 +114,8 @@ func _physics_process(_dt):
 		elif winner.hp==100 and wait==57: hud.display("PERFECT!")
 		for f in fighters:
 			if f.hp==0:
+				f.snapshot_pose()
+				interpolating=true
 				f.fsm.frame+=1
 				f.position.y=maxf(0,f.position.y-.08)
 				f.refresh()
@@ -133,6 +148,7 @@ func _physics_process(_dt):
 	var cmd=ai.think(b,a,dummy if practice else -1)
 	a.tick(b,a.axis(),Input.is_action_pressed("down"))
 	b.tick(a,cmd[0],cmd[1])
+	interpolating=true
 	var gap=b.position.x-a.position.x
 	if absf(gap)<.82 and absf(a.position.y-b.position.y)<1.13:
 		var order=1 if gap>=0 else -1

@@ -24,7 +24,7 @@ var quality:=2
 var screen_mode:=0
 var resolution:=0
 var vsync:=true
-var fps_limit:=60
+var fps_limit:=120 if OS.has_feature("android") else 60
 var joystick_mode:=0
 var control_size:=1.0
 var control_opacity:=0.85
@@ -155,6 +155,10 @@ func apply_audio():
 		var level=float(get(bus.to_lower()))
 		AudioServer.set_bus_volume_db(idx,linear_to_db(maxf(level,.00001)))
 		AudioServer.set_bus_mute(idx,level<=0 or (bus=="Master" and muted))
+
+func interpolate_fighters():
+	# Skip the additional pose evaluation at a normal 60 FPS cap.
+	return Engine.max_fps==0 or Engine.max_fps>Engine.physics_ticks_per_second*Engine.time_scale
 
 func apply_frame_limit():
 	Engine.max_fps=fps_limit

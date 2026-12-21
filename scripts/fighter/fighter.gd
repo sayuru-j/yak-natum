@@ -6,6 +6,14 @@ var hurt=preload("res://scripts/fighter/hurtbox.gd").new()
 var visual=preload("res://scenes/fighter/articulated_rig.tscn").instantiate()
 var face:=1
 var clock:=0
+# Fixed-tick samples for rendering. Body, hitboxes and combat clock stay authoritative.
+var previous_position:=Vector3.ZERO
+var previous_clock:=0
+var previous_progress:=0.
+var previous_weight:=0.
+var previous_key:=""
+var pose_key:=""
+var pose_progress:=0.
 var hp:=100
 var weapon
 var move
@@ -143,6 +151,7 @@ func reset(id):
 	hit.enable(false)
 	walk(0,face)
 	refresh()
+	snapshot_pose()
 func walk(direction:int,side:int):
 	if position.y<=0:
 		face=side
@@ -171,7 +180,32 @@ func stunned():
 	return fsm.state in [S.HITSTUN,S.KNOCKDOWN,S.KO]
 func active():
 	return fsm.state==S.ATTACK and fsm.frame>=move.startup_frames and fsm.frame<move.startup_frames+move.active_frames
+func advance_idle():
+	snapshot_pose()
+	clock+=1
+	refresh()
+
+func snapshot_pose():
+	previous_position=position
+	previous_clock=clock
+	previous_key=pose_key
+	previous_progress=pose_progress
+	previous_weight=visual.strike_weight
+
+func render_between_ticks(fraction:float):
+	# Apply the displacement to the art only. Keep the ground shadow on the floor.
+	visual.position=previous_position.lerp(position,fraction)-position
+	$Shadow.position.x=visual.position.x
+	# Never blend across a new move, a cancel or a state change.
+	if previous_key!=pose_key or pose_progress<previous_progress: return
+	var weight=visual.strike_weight
+	visual.strike_weight=lerpf(previous_weight,weight,fraction)
+	visual.pose(pose_key,lerpf(previous_progress,pose_progress,fraction),
+		lerpf(previous_clock,clock,fraction),false)
+	visual.strike_weight=weight
+
 func tick(other,dir:int,down:bool):
+	snapshot_pose()
 	clock+=1
 	var was_airborne=position.y>0
 	if burn>0:
@@ -224,6 +258,7 @@ func tick(other,dir:int,down:bool):
 	if fsm.state==S.KNOCKDOWN and fsm.frame==9: GameManager.sound("knockdown")
 	refresh()
 func refresh():
+	visual.position=Vector3.ZERO
 	$Shadow.position=Vector3(0,-position.y,-.05)
 	var h=1.47 if low else 2.47
 	hurt.fit(Vector3(0,h/2,0),Vector3(.62,h,.8))
@@ -247,6 +282,8 @@ func refresh():
 		visual.strike_target=move.hitbox_offset+Vector3.RIGHT*move.hitbox_size.x*.32
 		if active(): hit.fit(move.hitbox_offset*Vector3(face,1,0),move.hitbox_size)
 	if fsm.state==S.KO: t=minf(1,fsm.frame/32.0)
+	pose_key=key
+	pose_progress=t
 	visual.pose(key,t,clock)
 func connects(o):
 	return hit.touches(o.hurt) and o.fsm.state not in [S.KNOCKDOWN,S.WAKEUP,S.KO] and (move.animation_name!=&"throw_move" or o.position.y==0)

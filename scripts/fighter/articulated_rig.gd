@@ -57,7 +57,7 @@ func equip(w,kind=-1):
 		grips[i]=weapon
 	pose("idle",0.,0)
 
-func pose(key:String,t:float,clock:int):
+func pose(key:String,t:float,clock:float,record_tips:=true):
 	var clip=key
 	if key in CUTS and OVERRIDES.has(style) and COMBAT.has_animation(OVERRIDES[style]):
 		clip=OVERRIDES[style]
@@ -68,14 +68,14 @@ func pose(key:String,t:float,clock:int):
 	var progress=clampf(t,0.,1.)
 	var time=fmod(clock/60.,anim.length) if anim.loop_mode==Animation.LOOP_LINEAR else progress*anim.length
 	kid_animation.seek(time,true)
-	pose_grips(key,progress,clock)
+	pose_grips(key,progress,clock,record_tips)
 
 # BoneAttachment3D includes the GLB's centimetre scale. Convert only the
 # weapon transform back to fighter units, leaving all joint poses untouched.
 func bone_frame(idx:int)->Transform3D:
 	return global_transform.affine_inverse()*kid_skeleton.global_transform*kid_skeleton.get_bone_global_pose(idx)
 
-func pose_grips(key,progress,clock):
+func pose_grips(key,progress,clock,record_tips):
 	var hands=[bone_frame(kid_bones.LeftHand),bone_frame(kid_bones.RightHand)]
 	var palms=[]
 	for hand in hands:
@@ -112,5 +112,5 @@ func pose_grips(key,progress,clock):
 		item.transform=hands[i].affine_inverse()*mount
 		item.animate(reach,clock)
 		if weapon_kind!=0:
-			if key not in CUTS or progress==0.: item.tip_path.clear()
-			if key in CUTS: item.sample_tip(global_transform*mount,reach)
+			if record_tips and (key not in CUTS or progress==0.): item.tip_path.clear()
+			if key in CUTS: item.sample_tip(global_transform*mount,reach,record_tips)

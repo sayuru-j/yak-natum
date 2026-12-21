@@ -11,14 +11,17 @@ const TIPS={
 	11:Vector3(-.047,1.625,0), 12:Vector3(0,.716,0)
 }
 var tip_path=PackedVector3Array()
+var display_tip:=Vector3.ZERO
 
-func sample_tip(frame:Transform3D,extension:float):
+func sample_tip(frame:Transform3D,extension:float,record:bool):
 	var tip:Vector3=TIPS[ALIASES.get(kind,kind)]
 	if kind==11:
 		# Same extension as whip.gdshaderinc, after FBX unit conversion.
 		tip.y+=1.614*extension
 		tip.x*=1.-.65*extension
-	tip_path.append(frame*tip)
+	display_tip=frame*tip
+	if !record: return
+	tip_path.append(display_tip)
 	if tip_path.size()>6: tip_path.remove_at(0)
 
 # Source handle centre in FBX space, then overall length in fighter units.

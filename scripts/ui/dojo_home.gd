@@ -30,9 +30,12 @@ func _ready():
 	show_page("armory" if GameManager.armory else ("story" if story.returning else "home"))
 	story.returning=false
 	GameManager.armory=false
+func _process(_dt):
+	if hero.visible and GameManager.interpolate_fighters():
+		hero.render_between_ticks(Engine.get_physics_interpolation_fraction())
+
 func _physics_process(_dt):
-	hero.clock+=1
-	hero.refresh()
+	hero.advance_idle()
 	if summit.visible: hero.get_node("Shadow").position.y=.01
 	if Input.is_action_just_pressed("pause") and mode!="home":
 		show_page("settings" if mode=="controls" else "home")
@@ -171,3 +174,4 @@ func frame_summit():
 	summit.position=(view-summit.size)*anchor
 	hero.position=arena.cam.project_position(view*anchor,arena.cam.position.z)
 	hero.position.z=0
+	hero.snapshot_pose()

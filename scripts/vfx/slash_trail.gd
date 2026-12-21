@@ -24,6 +24,10 @@ func follow(item,cam):
 	path=item.tip_path.duplicate()
 	queue_redraw()
 
+func _process(_delta):
+	if camera and age<span and is_instance_valid(blade) and !path.is_empty() and path[-1]!=blade.display_tip:
+		queue_redraw()
+
 func step():
 	age+=1
 	if age>span+5: queue_free()
@@ -73,6 +77,7 @@ func _draw():
 func draw_tip_path():
 	if age<span and is_instance_valid(blade) and blade.tip_path.size()>1:
 		path=blade.tip_path.duplicate()
+		path[-1]=blade.display_tip
 	if path.size()<2: return
 	var points=PackedVector2Array()
 	for p in path: points.append(camera.unproject_position(p)-position)

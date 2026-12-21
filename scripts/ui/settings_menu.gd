@@ -50,7 +50,7 @@ func show_tab(index):
 				choice("Screen Mode","screen_mode",["Fullscreen","Borderless","Windowed"],193)
 				choice("Resolution","resolution",["1280 × 720","1600 × 900","1920 × 1080"],256)
 				toggle("V-Sync","vsync",319)
-			choice("Visual FPS Limit","fps_limit",[60,120,0],382,["60","120","Unlimited"])
+			choice("Visual FPS Limit","fps_limit",[60,90,120,0],382,["60","90","120","Unlimited"])
 		2:
 			if OS.has_feature("mobile"):
 				choice("Joystick","joystick_mode",["Fixed","Floating"],132)

@@ -2,7 +2,7 @@
 
 Open **build/Yak Natum.exe** on Windows x64, install **build/YakNatum.apk** on Android ARM64, or open **project.godot** in Godot 4.8 and press F5. The APK is debug signed. The older Ashen Gate builds predate the campaign.
 
-In **Settings**, switch **Unlimited FPS** on to remove the 60 FPS render cap and request VSync off. Actual frame rates depend on hardware and the operating system. Combat always runs at 60 physics ticks per second. Fullscreen and windowed play adapt automatically to the display proportions.
+Choose **Settings ? Display ? Visual FPS Limit** for 60, 90, 120, or Unlimited. New Android installs default to a 120 FPS cap. Existing settings are preserved. The display refresh rate, device performance and operating system can limit actual FPS. Fighter poses, movement and weapons interpolate between the 60 combat ticks per second when the render cap allows extra frames. Pause and hitstop freeze combat animation. Fullscreen and windowed play adapt automatically to the display proportions.
 
 Select **Story** at the Moonlit Shrine. The prologue leads to 14 best-of-three matches. Each victory saves your checkpoint. Select your unlocked story weapon on the encounter screen. The Armory controls the separate Duel and Training loadout.
 
