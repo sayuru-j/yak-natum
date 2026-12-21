@@ -42,6 +42,7 @@ func show_page(page):
 		menu.queue_free()
 	var previous=mode
 	mode=page
+	refresh_summit()
 	summit.visible=!(page=="story" and story.complete())
 	hero.visual.rotation.y=PI/2+.59 if page=="home" else 0.
 	arena.cam.zoom=6.6 if summit.visible else 5.42
@@ -156,6 +157,8 @@ func fight(deal):
 		if story.step>0: GameManager.sound("devil_deal" if deal else "chani_bless")
 	story.active=true
 	start(false)
+func refresh_summit():
+	summit.material=null if story.daylight else preload("res://assets/shaders/chani.tres")
 func frame_summit():
 	if !summit.visible:
 		hero.position=Vector3(.94,0,0)

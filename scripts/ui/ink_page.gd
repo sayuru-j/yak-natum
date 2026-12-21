@@ -22,11 +22,6 @@ func make_sidebar():
 func _draw():
 	var center=224. if sidebar else 640.
 	var view=get_viewport_rect().size
-	if overlay:
-		var landscape=preload("res://assets/summit.png")
-		var source=landscape.get_size()
-		var crop=view/maxf(view.x/source.x,view.y/source.y)
-		draw_texture_rect_region(landscape,Rect2(-position,view),Rect2((source-crop)*.5,crop))
 	# Fade a pale wash into the scene on both sides of the text.
 	var width=210. if sidebar else 229.
 	var edge=126. if sidebar else 206.
@@ -88,7 +83,12 @@ func button(title,y,fn,accent=false,x=463,w=354,h=49):
 	return b
 func modal(title):
 	overlay=true
-	blocker=Control.new()
+	blocker=TextureRect.new()
+	blocker.texture=preload("res://assets/summit.png")
+	blocker.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	blocker.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	blocker.show_behind_parent=true
+	if !GameManager.story.daylight: blocker.material=preload("res://assets/shaders/chani.tres")
 	blocker.mouse_filter=Control.MOUSE_FILTER_STOP
 	place(blocker,-position.x,-position.y,get_viewport_rect().size.x,get_viewport_rect().size.y)
 	label("Y A K   N A T U M",414,70,452,15,GOLD,true,true)

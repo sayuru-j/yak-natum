@@ -7,8 +7,8 @@ var paint:ShaderMaterial
 # Source handle centre in FBX space, then overall length in fighter units.
 const MODELS={
 	0:["angampora_hands",Vector3(-.245,-.12,.046),.52],
-	4:["twin_kinissa",Vector3(-.276,-.124,0),1.02],
-	5:["kasthane",Vector3(-.323,-.012,0),1.84],
+	4:["twin_kinissa",Vector3(-.276,-.124,0),.84],
+	5:["kasthane",Vector3(-.323,-.012,0),1.52],
 	9:["lansa",Vector3(-.106,0,0),4.02],
 	10:["keththa",Vector3(-.315,-.026,0),1.87],
 	11:["ethunu_kaduwa",Vector3(-.374,-.023,0),1.86],

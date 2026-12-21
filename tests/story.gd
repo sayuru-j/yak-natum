@@ -10,7 +10,8 @@ func run():
 		var clip=load(path)
 		assert(clip is AudioStreamOggVorbis and !clip.loop and clip.get_length()>0)
 	for take in [false,true]:
-		s.restart()
+		s.restart(true)
+		assert(!s.daylight)
 		var home=load("res://scenes/main/dojo_home.tscn").instantiate()
 		root.add_child(home)
 		for page in 4:
@@ -51,6 +52,7 @@ func run():
 			var copy=load("res://scripts/story.gd").new()
 			copy.save_path=s.save_path
 			copy.restore()
+			assert(copy.daylight==(k==13 and !take))
 			assert(copy.step==s.step and copy.dealt==s.dealt and copy.arm==s.arm)
 			g.queue_free()
 			await process_frame
@@ -60,6 +62,10 @@ func run():
 		h.show_page("story")
 		assert(gm.current_line==("ending_eclipse_dawn" if take else "ending_pure_dawn"))
 		assert(h.arena.layers[0].eclipse==take)
+		h.show_page("home")
+		assert((h.summit.material==null)==!take)
+		s.restart()
+		assert(s.daylight==!take)
 		h.queue_free()
 		await process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(s.save_path))

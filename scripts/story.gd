@@ -35,6 +35,7 @@ var active=false
 var step=0
 var page=0
 var dealt=false
+var daylight=false
 var choice=0
 var arm=0
 var returning=false
@@ -57,6 +58,7 @@ func unlocked():
 	return options
 func win():
 	step+=1
+	if complete() and !dealt: daylight=true
 	choice=0
 	if step in [4,7,10,13]: arm=masks()
 	save()
@@ -68,13 +70,17 @@ func save():
 	var cfg=ConfigFile.new()
 	for k in ["step","page","dealt","choice","arm"]:
 		cfg.set_value("story",k,get(k))
+	cfg.set_value("story","daylight",daylight)
 	cfg.save(save_path)
 func restore():
 	var cfg=ConfigFile.new()
 	if cfg.load(save_path)==OK:
 		for k in ["step","page","dealt","choice","arm"]:
 			set(k,cfg.get_value("story",k,get(k)))
-func restart():
+		# Completed saves from before the daylight unlock.
+		daylight=cfg.get_value("story","daylight",complete() and !dealt)
+func restart(reset_unlocks=false):
+	if reset_unlocks: daylight=false
 	step=0
 	page=0
 	arm=0

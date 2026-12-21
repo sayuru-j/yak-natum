@@ -149,7 +149,7 @@ func confirm_first():
 	clear()
 	make_sidebar()
 	label("Reset progress?",0,161,448,29,GOLD,true,true)
-	label("Your campaign and masks will be erased.",45,238,360,16)
+	label("Erase campaign, masks and daylight unlock?",45,238,360,16)
 	button("Continue",323,confirm_second,false,47,353)
 	button("Cancel",392,show_tab.bind(4),true,47,353)
 func confirm_second():
@@ -160,5 +160,6 @@ func confirm_second():
 	button("Erase progress",323,reset_progress,false,47,353)
 	button("Cancel",392,show_tab.bind(4),true,47,353)
 func reset_progress():
-	GameManager.story.restart()
+	GameManager.story.restart(true)
+	home.refresh_summit()
 	show_tab(4)

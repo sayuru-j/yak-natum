@@ -253,13 +253,6 @@ func island(id):
 					var y=163+84*(j/9)
 					line(x,95,x,y,ink,3)
 					mask_art(x,y,j)
-			if id==0:
-				rect(632,129,411,59,ink)
-				for j in 5:
-					var x=678+j*79
-					line(x,144,x,174,Color("e4b05c"),3)
-					draw_circle(Vector2(x,174),5,Color("e4b05c"))
-					if j<GameManager.story.masks(): mask_art(x,157,j)
 		for x in [0,1280]:
 			branch(Vector2(x,400),-1.5,127,6,ink)
 			var d=1 if x==0 else -1

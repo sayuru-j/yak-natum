@@ -23,13 +23,10 @@ func _ready():
 	axis_lock_linear_z=true
 	add_child(visual)
 	var shadow=MeshInstance3D.new()
-	shadow.mesh=SphereMesh.new()
-	shadow.scale=Vector3(2.4,.16,.05)
-	var mat=StandardMaterial3D.new()
-	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color=Color(0,0,0,.57)
-	shadow.material_override=mat
+	shadow.mesh=QuadMesh.new()
+	shadow.scale=Vector3(2.03,.145,1)
+	shadow.material_override=ShaderMaterial.new()
+	shadow.material_override.shader=preload("res://assets/shaders/contact_shadow.gdshader")
 	add_child(shadow)
 	shadow.name="Shadow"
 	add_child(hit)
