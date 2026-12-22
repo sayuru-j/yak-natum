@@ -6,6 +6,7 @@ var cam=arena.cam
 var a=Fighter.instantiate()
 var b=Fighter.instantiate()
 var fighters=[a,b]
+var impact=preload("res://scripts/vfx/impact_frame.gd").new()
 var ui=CanvasLayer.new()
 var fx=Node2D.new()
 var hud=preload("res://scenes/ui/hud.tscn").instantiate()
@@ -33,8 +34,11 @@ func _ready():
 	a.setup(0,story.ARMS[story.arm] if story.active else GameManager.weapon)
 	var model_id=story.opponent_model()
 	b.setup(1,GameManager.weapons.pick_random() if GameManager.enemy=="random" else GameManager.enemy,practice,model_id)
+	add_child(fx)
+	add_child(impact)
+	impact.setup(fighters,fx)
+	ui.layer=6
 	add_child(ui)
-	ui.add_child(fx)
 	ui.add_child(hud)
 	hud.game=self
 	if model_id!="":
@@ -45,6 +49,7 @@ func _ready():
 		ui.add_child(preload("res://scripts/ui/touch.gd").new())
 	begin()
 func begin():
+	impact.step_frame(0)
 	interpolating=false
 	yakku_request=false
 	ai=AI.new(GameManager.difficulty)
@@ -95,6 +100,7 @@ func _physics_process(_dt):
 		if Input.is_action_just_pressed("yakku"): yakku_request=true
 	if stop>0:
 		stop-=1
+		impact.step_frame(stop)
 		return
 	for child in fx.get_children():
 		if child.has_method("step"): child.step()
@@ -122,7 +128,6 @@ func _physics_process(_dt):
 				f.fsm.frame+=1
 				f.position.y=maxf(0,f.position.y-.08)
 				f.refresh()
-		if wait==75: Engine.time_scale=1
 		if wait==0:
 			if 2 in wins:
 				stage="result"
@@ -196,13 +201,18 @@ func _physics_process(_dt):
 				flashed=second
 				flash_ticks=3
 				second.flash(true)
+		var hit_pos=Vector3(second.position.x,clampf(first.hit.global_position.y,second.position.y+.23,second.position.y+2.1),0)
+		stop=first.move.hitstop_frames
+		var knockout=!practice and second.hp==0 and time>1
+		var tier=impact_tier(first,blocked,counter,knockout)
+		# The finish branch below adds five ticks to every KO.
+		if tier: impact.trigger(hit_pos,stop+(5 if knockout else 0),tier,cam)
 		var spark=preload("res://scenes/vfx/hit_spark.tscn").instantiate()
 		fx.add_child(spark)
 		if GameManager.reduced_flash: spark.modulate.a=0.25
-		spark.burst(cam.unproject_position(Vector3(second.position.x,clampf(first.hit.global_position.y,second.position.y+.23,second.position.y+2.1),0)),blocked,first.face)
+		spark.burst(cam.unproject_position(hit_pos),blocked,first.face)
 		hud.delay[fighters.find(second)]=16
 		if !blocked: hud.show_hits(fighters.find(first))
-		stop=first.move.hitstop_frames
 		cam.shake=(.026 if blocked else first.move.damage*.005)*[0.0,0.4,1.0][GameManager.shake_level]
 		if GameManager.haptic and OS.has_feature("mobile"): Input.vibrate_handheld(25 if blocked else 45)
 		if GameManager.show_combo and before>second.hp:
@@ -230,7 +240,18 @@ func _physics_process(_dt):
 		if time>0:
 			GameManager.sound("ko")
 			if GameManager.haptic and OS.has_feature("mobile"): Input.vibrate_handheld(90)
+			# A burn can finish the round without a direct strike.
+			if stop==0:
+				var loser=b if winner==a else a
+				impact.trigger(loser.position+Vector3.UP,5,2,cam)
 			stop+=5
-			Engine.time_scale=.52
 			cam.zoom=6.45
 			cam.target=clampf((a.position.x+b.position.x)*.42,-1.5,1.5)
+
+func impact_tier(attacker,blocked,counter,knockout)->int:
+	if blocked: return 0
+	var key=String(attacker.move.animation_name)
+	var heavy=key.begins_with("heavy")
+	if knockout or (heavy and attacker.empowered_strike): return 2
+	if counter or heavy or key=="throw_move": return 1
+	return 0
